@@ -85,6 +85,77 @@ export type Database = {
           },
         ]
       }
+      blocks: {
+        Row: {
+          competency_description: string
+          competency_title: string
+          created_at: string
+          created_by: string | null
+          description: string
+          id: string
+          learning_path_id: string
+          published_at: string | null
+          sort_order: number
+          status: Database["public"]["Enums"]["content_status"]
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          competency_description?: string
+          competency_title: string
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          id?: string
+          learning_path_id: string
+          published_at?: string | null
+          sort_order?: number
+          status?: Database["public"]["Enums"]["content_status"]
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          competency_description?: string
+          competency_title?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          id?: string
+          learning_path_id?: string
+          published_at?: string | null
+          sort_order?: number
+          status?: Database["public"]["Enums"]["content_status"]
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blocks_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "blocks_learning_path_id_fkey"
+            columns: ["learning_path_id"]
+            isOneToOne: false
+            referencedRelation: "learning_paths"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "blocks_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       invitations: {
         Row: {
           created_at: string
@@ -143,6 +214,263 @@ export type Database = {
           },
         ]
       }
+      items: {
+        Row: {
+          approval_criteria: string | null
+          block_id: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          instructions: string
+          item_type: Database["public"]["Enums"]["item_type"]
+          learning_path_id: string | null
+          module_id: string | null
+          published_at: string | null
+          sort_order: number
+          status: Database["public"]["Enums"]["content_status"]
+          title: string
+          updated_at: string
+          updated_by: string | null
+          url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          approval_criteria?: string | null
+          block_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          instructions?: string
+          item_type: Database["public"]["Enums"]["item_type"]
+          learning_path_id?: string | null
+          module_id?: string | null
+          published_at?: string | null
+          sort_order?: number
+          status?: Database["public"]["Enums"]["content_status"]
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+          url?: string | null
+        }
+        Update: {
+          approval_criteria?: string | null
+          block_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          instructions?: string
+          item_type?: Database["public"]["Enums"]["item_type"]
+          learning_path_id?: string | null
+          module_id?: string | null
+          published_at?: string | null
+          sort_order?: number
+          status?: Database["public"]["Enums"]["content_status"]
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "items_block_id_fkey"
+            columns: ["block_id"]
+            isOneToOne: false
+            referencedRelation: "blocks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "items_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "items_learning_path_id_fkey"
+            columns: ["learning_path_id"]
+            isOneToOne: false
+            referencedRelation: "learning_paths"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "items_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "modules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "items_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      learning_path_prerequisites: {
+        Row: {
+          applies_to: Database["public"]["Enums"]["membership"]
+          created_at: string
+          learning_path_id: string
+          required_path_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          applies_to?: Database["public"]["Enums"]["membership"]
+          created_at?: string
+          learning_path_id: string
+          required_path_id: string
+        }
+        Update: {
+          applies_to?: Database["public"]["Enums"]["membership"]
+          created_at?: string
+          learning_path_id?: string
+          required_path_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "learning_path_prerequisites_learning_path_id_fkey"
+            columns: ["learning_path_id"]
+            isOneToOne: false
+            referencedRelation: "learning_paths"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "learning_path_prerequisites_required_path_id_fkey"
+            columns: ["required_path_id"]
+            isOneToOne: false
+            referencedRelation: "learning_paths"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      learning_paths: {
+        Row: {
+          allowed_memberships: Database["public"]["Enums"]["membership"][]
+          created_at: string
+          created_by: string | null
+          description: string
+          id: string
+          published_at: string | null
+          slug: string
+          sort_order: number
+          status: Database["public"]["Enums"]["content_status"]
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          allowed_memberships?: Database["public"]["Enums"]["membership"][]
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          id?: string
+          published_at?: string | null
+          slug: string
+          sort_order?: number
+          status?: Database["public"]["Enums"]["content_status"]
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          allowed_memberships?: Database["public"]["Enums"]["membership"][]
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          id?: string
+          published_at?: string | null
+          slug?: string
+          sort_order?: number
+          status?: Database["public"]["Enums"]["content_status"]
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "learning_paths_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "learning_paths_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      modules: {
+        Row: {
+          block_id: string
+          created_at: string
+          created_by: string | null
+          description: string
+          id: string
+          published_at: string | null
+          sort_order: number
+          status: Database["public"]["Enums"]["content_status"]
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          block_id: string
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          id?: string
+          published_at?: string | null
+          sort_order?: number
+          status?: Database["public"]["Enums"]["content_status"]
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          block_id?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          id?: string
+          published_at?: string | null
+          sort_order?: number
+          status?: Database["public"]["Enums"]["content_status"]
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "modules_block_id_fkey"
+            columns: ["block_id"]
+            isOneToOne: false
+            referencedRelation: "blocks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "modules_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "modules_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           activated_at: string | null
@@ -182,6 +510,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_access_path: { Args: { p_path_id: string }; Returns: boolean }
       change_user_role: {
         Args: {
           p_role: Database["public"]["Enums"]["user_role"]
@@ -195,6 +524,10 @@ export type Database = {
           activated: boolean
           role: Database["public"]["Enums"]["user_role"]
         }[]
+      }
+      current_membership: {
+        Args: Record<PropertyKey, never>
+        Returns: Database["public"]["Enums"]["membership"]
       }
       current_profile_role: {
         Args: Record<PropertyKey, never>
@@ -221,7 +554,27 @@ export type Database = {
         Args: { p_required: Database["public"]["Enums"]["user_role"] }
         Returns: boolean
       }
+      is_content_editor: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_path_completed: {
+        Args: { p_path_id: string; p_user_id: string }
+        Returns: boolean
+      }
       is_user_active: { Args: { p_user_id: string }; Returns: boolean }
+      item_parent_visible: {
+        Args: { p_block_id: string; p_module_id: string; p_path_id: string }
+        Returns: boolean
+      }
+      list_catalog: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          accessible: boolean
+          description: string
+          id: string
+          missing_prerequisites: string[]
+          slug: string
+          title: string
+        }[]
+      }
       list_users_for_admin: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -256,8 +609,19 @@ export type Database = {
         }
         Returns: Database["public"]["Enums"]["membership"]
       }
+      user_can_access_path: {
+        Args: { p_path_id: string; p_user_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
+      content_status: "draft" | "published" | "archived"
+      item_type:
+        | "video"
+        | "open_question"
+        | "link_submission"
+        | "block_final"
+        | "path_final"
       membership: "trainee" | "efetivado"
       user_role: "member" | "reviewer" | "manager"
     }
@@ -390,6 +754,14 @@ export const Constants = {
   },
   public: {
     Enums: {
+      content_status: ["draft", "published", "archived"],
+      item_type: [
+        "video",
+        "open_question",
+        "link_submission",
+        "block_final",
+        "path_final",
+      ],
       membership: ["trainee", "efetivado"],
       user_role: ["member", "reviewer", "manager"],
     },

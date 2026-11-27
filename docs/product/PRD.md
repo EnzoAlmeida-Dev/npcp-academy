@@ -65,12 +65,12 @@ especificados em `docs/product/LEARNING_PATHS.md`. Resumo:
 - Duas trilhas principais: trainee e geral (D39). Toda conta tem um vínculo, trainee ou
   efetivado; efetivado acessa todas as trilhas, trainee precisa concluir a trilha trainee
   antes. Cada trilha define no CRUD quais vínculos podem acessá-la (D44).
-- Trilha → blocos (vídeos, questões abertas, entregas por link e entrega final do bloco) +
-  entrega geral da trilha (D38, D40).
+- Trilha → blocos → módulos de vídeos e entregas (questões abertas, entregas por link e
+  entrega final do bloco), mais a entrega geral da trilha (D38, D40, D55).
 - Trilhas, blocos e itens são criados por CRUD por responsáveis técnicos e gerência, sem
   esqueleto pré-criado (D43).
 - Todo item concede XP com peso crescente por tipo (D41); cada bloco concluído concede um
-  título de perfil (D42).
+  a competência do bloco, que é o título de perfil (D42, D53).
 - Vídeos são autodeclarados; as demais entregas exigem revisão. Evidências são URL e/ou texto
   (D25). Não presumir que assistir a um vídeo comprova domínio técnico.
 - Todos os blocos da trilha ficam acessíveis desde o início (D33). Trilhas e blocos podem ter
@@ -96,7 +96,7 @@ link, entrega final do bloco) e também a entrega geral da trilha.
 - RF-09 Submissão de evidências (URL/texto) para atividades que exigem revisão.
 - RF-10 Fila compartilhada de submissões aguardando revisão.
 - RF-11 Revisão com aprovação ou solicitação de ajustes, feedback e histórico.
-- RF-12 Catálogo de competências e associação entre atividades e competências.
+- RF-12 Competência própria de cada bloco, criada com ele e editável, concedida ao concluir o bloco (D53).
 - RF-13 Estado individual de competência: não demonstrada, em desenvolvimento ou demonstrada.
 - RF-14 XP concedido por eventos elegíveis e registrado em histórico auditável.
 - RF-15 Níveis derivados de limites de XP configuráveis.
@@ -109,7 +109,7 @@ link, entrega final do bloco) e também a entrega geral da trilha.
 - RF-33 Definição obrigatória do nome de exibição após a criação da conta (D28).
 - RF-34 Gestão de usuários pela gerência: listar, alterar papel, desativar e reativar (D9, D21, D29).
 - RF-35 Recuperação de senha por e-mail (D8).
-- RF-37 Títulos de perfil por bloco concluído, exibidos no perfil e no ranking e usados como métrica nos painéis (D42).
+- RF-37 Competências conquistadas exibidas como título de perfil: no perfil (a pessoa escolhe qual exibir), no ranking e como métrica nos painéis (D42, D53).
 - RF-38 Tabela de XP por tipo de item, mantida pela gerência (D41).
 - RF-39 Vínculo trainee/efetivado por conta, definido pela gerência, e acesso às trilhas por vínculo configurável no CRUD (D44).
 - RF-40 Prazos definidos no evento de trilha, com prazo próprio opcional por bloco, e sinalização de atraso (D31, D50).
@@ -163,11 +163,14 @@ link, entrega final do bloco) e também a entrega geral da trilha.
 
 ### RB-04 — Competências
 - Estados: não demonstrada, em desenvolvimento, demonstrada.
-- Iniciar uma atividade associada move a competência para "em desenvolvimento" (D10).
-- Uma submissão aprovada de atividade associada marca a competência como "demonstrada" (D11). Conclusão autodeclarada não demonstra competência.
-- A mesma competência pode ser associada a várias atividades.
-- A relação entre estado e evidências é rastreável.
-- Uma competência demonstrada não regride automaticamente. Correções são feitas por gerência ou responsáveis técnicos, com motivo e autor (D12).
+- Cada bloco tem a sua própria competência, criada junto com ele e editável depois (D53). Não
+  há catálogo de competências nem competência por item. A competência é o título de perfil (D42).
+- A competência fica "em desenvolvimento" quando a pessoa conclui ou envia o primeiro item do
+  bloco, e "demonstrada" **somente** quando ela conclui o bloco (D53).
+- A relação entre estado e evidências (o bloco concluído) é rastreável.
+- Uma competência conquistada nunca é retirada, mesmo que o bloco ou a trilha seja arquivado ou
+  que a competência seja renomeada (D54). Correções são feitas por gerência ou responsáveis
+  técnicos, com motivo e autor (D12).
 
 ### RB-05 — XP
 - Valores de XP são configurados no servidor ou banco, nunca confiados ao cliente.
@@ -189,6 +192,7 @@ link, entrega final do bloco) e também a entrega geral da trilha.
 ### RB-07 — Conteúdo
 - Apenas conteúdo publicado é visível a membros.
 - Editar uma atividade não apaga progresso, submissões ou evidências passadas (D26).
+- Conteúdo publicado só pode ser arquivado; apagar só rascunho. Conquistas já obtidas (competências e XP) permanecem (D54).
 - A atividade guarda critérios de conclusão claros.
 - URLs externas são validadas (`http`/`https`) e exibidas como links; não executar conteúdo arbitrário.
 - Responsáveis técnicos e gerência editam qualquer conteúdo (D23).
@@ -212,7 +216,7 @@ membro vê os próprios valores no perfil. Membros não veem as métricas de out
 | Métrica | Definição |
 |---|---|
 | Nível | Nível atual, calculado pelo XP total (D14), com o XP ao lado |
-| Títulos ganhos | Quantidade e lista dos títulos de bloco conquistados (D42), com a data |
+| Competências conquistadas | Quantidade e lista das competências de bloco conquistadas, que são os títulos de perfil (D42, D53), com a data |
 | Atividades entregues | Quantidade de entregas enviadas, separada por situação: aprovadas, aguardando revisão e com ajustes solicitados. Reenvios da mesma atividade contam uma vez |
 | Andamento nas trilhas | Para cada trilha que a pessoa pode acessar: percentual de itens publicados concluídos ou aprovados, blocos concluídos sobre o total, situação da entrega geral e se há prazo em atraso (D31, D50) |
 

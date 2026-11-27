@@ -75,6 +75,42 @@ Escrita apenas pelas funções `change_user_role` e `set_user_disabled`; sem UPD
 - `account_events`: SELECT apenas pela gerência ativa; sem escrita pelo cliente.
 - `anon` não tem acesso a tabelas.
 
+### Conteúdo (Fase 3b, migração `20261127120000_content`)
+Enums: `content_status` (`draft`, `published`, `archived`) e `item_type` (`video`,
+`open_question`, `link_submission`, `block_final`, `path_final`).
+
+| Tabela | Colunas principais | Regras no banco |
+|---|---|---|
+| `learning_paths` | `title`, `slug` (único), `description`, `allowed_memberships` (`membership[]`, padrão os dois), `status`, `sort_order`, `published_at` | título 2–120; slug `a-z0-9` com hífens, até 80; descrição até 4.000; ao menos um vínculo |
+| `learning_path_prerequisites` | (`learning_path_id`, `required_path_id`, `applies_to`) PK | sem autorreferência; ciclos rejeitados por gatilho, com bloqueio da tabela contra concorrência |
+| `blocks` | `learning_path_id`, `title`, `description`, `competency_title`, `competency_description`, `status`, `sort_order`, `published_at` | título 2–120; `competency_title` obrigatório, 2–60 (a competência do bloco, que é o título de perfil, D42, D53); `competency_description` até 2.000; não muda de trilha |
+| `modules` | `block_id`, `title`, `description`, `status`, `sort_order`, `published_at` | título 2–120; não muda de bloco (D55) |
+| `items` | `block_id` (+ `module_id` para vídeo) **ou** `learning_path_id`, `item_type`, `title`, `instructions`, `url`, `approval_criteria`, `status`, `sort_order`, `published_at` | `path_final` só na trilha; vídeo sempre em um módulo do mesmo bloco; demais entregas direto no bloco, sem módulo; `sort_order` das entregas compartilha a sequência do bloco com os módulos; vídeo exige `url`; `url` só `http(s)`; entregas exigem `approval_criteria`; uma `block_final` ativa por bloco e uma `path_final` ativa por trilha; não muda de bloco nem de módulo; tipo fixo após a primeira publicação |
+
+Todas as tabelas de conteúdo têm `created_by`, `updated_by`, `created_at` e `updated_at`,
+preenchidos por gatilho a partir da sessão (`auth.uid()`), ignorando o que o cliente enviar.
+
+**Status (gatilho `content_status_guard`):** transições permitidas `draft → published`,
+`draft → archived`, `published → archived` e `archived → published`. Publicado nunca volta
+para rascunho. `published_at` guarda a primeira publicação.
+
+**Funções de acesso:**
+
+| Função | Uso |
+|---|---|
+| `current_membership()` | Vínculo do usuário ativo da sessão |
+| `is_content_editor()` | `reviewer` ou superior (D23) |
+| `is_path_completed(user, path)` | Interna. **Retorna sempre `false` até a Fase 4**, quando existir progresso; por isso todo pré-requisito aplicável bloqueia por enquanto |
+| `user_can_access_path(user, path)` | Interna: trilha publicada, conta ativa, vínculo em `allowed_memberships` e pré-requisitos do vínculo concluídos |
+| `can_access_path(path)` | A mesma regra para a sessão; usada nas políticas |
+| `item_parent_visible(block, module, path)` | Bloco publicado, módulo publicado (vídeos) e trilha acessível; ou só a trilha, para a entrega geral |
+| `list_catalog()` | Catálogo do membro: trilhas publicadas do seu vínculo, `accessible` e pré-requisitos que faltam |
+
+**RLS:**
+- Responsáveis técnicos e gerência leem e escrevem todo o conteúdo; apagam só rascunho (D54).
+- Membros leem trilhas publicadas abertas ao seu vínculo (mesmo bloqueadas, para o catálogo
+  explicar o motivo) e, de trilhas acessíveis, só blocos, módulos e itens publicados.
+
 ## Planejado
 
 ### Contas (pendências)
@@ -85,37 +121,14 @@ Escrita apenas pelas funções `change_user_role` e `set_user_disabled`; sem UPD
 - **Leitura pública de nome**: fila de revisão e ranking precisam do nome de exibição de outras pessoas; expor por view/RPC que retorne apenas `id` e `display_name`, sem e-mail.
 - **Exclusão de conta** (D30, Fase 8): apaga perfil, credenciais e dados próprios (progresso, submissões, XP, competências) via `on delete cascade`; revisões feitas pela pessoa são mantidas com `reviewer_id` nulo e a cópia `reviewer_name`. Toda nova FK para `profiles` deve declarar esse comportamento.
 
-### Conteúdo (Fase 3) — conforme `docs/product/LEARNING_PATHS.md`
-Conceitual; o nome e o tipo final das colunas são fixados na migração.
-
-- **`learning_paths`**: `id`, `title`, `slug` unique, `description`, `allowed_memberships` (vínculos com acesso,
-  conjunto não vazio de `trainee`/`efetivado`, D44), `status` (`draft`, `published`, `archived`), `sort_order`, `created_by`,
-  `updated_by`, timestamps.
-- **`learning_path_prerequisites`** (D27): (`learning_path_id`, `required_path_id`,
-  `applies_to`) com `applies_to` = vínculo a que o pré-requisito se aplica (padrão: trainee);
-  CHECK contra autorreferência; ciclos rejeitados na escrita.
-- **Prazos** (D31, D50): ficam no evento. `path_events.due_at` (`timestamptz`, nulo quando a
-  trilha não tem evento não se aplica; obrigatório no evento, = data de conclusão) e
-  `path_event_blocks` (`event_id`, `block_id`, `due_at`) para prazos próprios por bloco, com
-  CHECK de que `due_at` do bloco não passa do `due_at` do evento. Atraso é derivado (agora >
-  prazo e item não concluído), nunca gravado.
+### Conteúdo — eventos e prazos (Fase 3d)
 - **Eventos de trilha** (D49): `path_events` (`id`, `learning_path_id`, `name`, `starts_at`,
-  `ends_at` (= prazo da trilha, D50), `created_by`, `updated_by`, timestamps; CHECK `ends_at` > `starts_at`) e
-  `path_event_members` (`event_id`, `user_id`) PK composta, com `added_by` e `added_at`. A
-  designação exige acesso à trilha (validado na escrita).
-- **Regra de acesso:** a pessoa acessa a trilha se o seu vínculo está em
-  `allowed_memberships` e os pré-requisitos aplicáveis ao seu vínculo estão concluídos.
-  Verificada no servidor e no RLS, nunca só na interface.
-- **`blocks`** (D38): `id`, `learning_path_id`, `title`, `description`, `badge_title` (título
-  de perfil concedido, D42), `sort_order`, `status`.
-- **`items`** (D38, D40): `id`, `block_id` **ou** `learning_path_id` (a entrega geral pertence
-  à trilha, não a um bloco; CHECK de exatamente um), `item_type` (`video`, `open_question`,
-  `link_submission`, `block_final`, `path_final`), `title`, `instructions`, `url` (vídeo:
-  CHECK `http`/`https`), `approval_criteria` (obrigatório para entregas), `sort_order`,
-  `status`, `created_by`, `updated_by`, timestamps.
-  - Conclusão derivada do tipo: `video` autodeclarado; demais por revisão. Sem valor livre.
-  - Edição altera o mesmo registro (D26). Prazos ficam no evento (D50).
-- **`competencies`** e **`item_competencies`**: como antes, associadas a itens com entrega.
+  `ends_at` (= prazo da trilha, D50), `created_by`, `updated_by`, timestamps; CHECK `ends_at` >
+  `starts_at`) e `path_event_members` (`event_id`, `user_id`) PK composta, com `added_by` e
+  `added_at`. A designação exige acesso à trilha (`user_can_access_path`, validado na escrita).
+- **Prazos** (D31, D50): `path_event_blocks` (`event_id`, `block_id`, `due_at`) para prazos
+  próprios por bloco, com validação de que não passam de `ends_at`. Atraso é derivado (agora >
+  prazo e item não concluído), nunca gravado.
 
 ### Progresso e revisão (Fases 4–5)
 - **`item_progress`**: `id`, `user_id`, `item_id`, `status` (`in_progress`, `completed`), `started_at`, `completed_at`, `updated_at`. Unique (`user_id`, `item_id`). Ausência de linha = não iniciada. Estados de revisão **não** são duplicados aqui (D3).
@@ -127,14 +140,16 @@ Conceitual; o nome e o tipo final das colunas são fixados na migração.
 - **`submission_events`** (suposição): assumir, liberar e reatribuir (D19), com autor e data.
 
 ### Competências e gamificação (Fase 6)
-- **`user_competencies`** (D2): (`user_id`, `competency_id`) PK, `state` (`not_demonstrated`, `in_development`, `demonstrated`), `updated_at`. Ausência de linha = não demonstrada.
-- **`competency_evidence`** (D2): `id`, `user_id`, `competency_id`, `item_id`, `submission_id` null, `event_type` (`started`, `approved`, `correction`), `resulting_state`, `reason` (obrigatório em correção), `created_by`, `created_at`. Imutável.
+- **`user_competencies`** (D2, D42, D53, D54): (`user_id`, `block_id`) PK, `state`
+  (`in_development`, `demonstrated`), `competency_title_snapshot` (nome no momento da conquista),
+  `demonstrated_at`, `updated_at`. Ausência de linha = não demonstrada. Substitui uma tabela
+  separada de títulos: a competência conquistada é o título; `profiles.featured_block_id` indica
+  qual exibir.
+- **`competency_evidence`** (D2, D53): `id`, `user_id`, `block_id`, `event_type` (`started`, `approved`, `correction`), `resulting_state`, `reason` (obrigatório em correção), `created_by`, `created_at`. Imutável.
 - **`xp_rules`** (D41): `item_type` PK (inclui `path_completion`), `xp` int ≥ 0,
   `updated_by`, `updated_at`; mantida pela gerência; mudanças não alteram XP já concedido. Valores iniciais (D13):
   `video` 100, `open_question` 300, `link_submission` 600, `block_final` 1.500,
   `path_completion` 5.000. Sem teto de XP por pessoa.
-- **`user_titles`** (D42): (`user_id`, `block_id`) PK, `title_snapshot`, `earned_at`; e
-  `profiles.featured_block_id` para o título exibido.
 - **`xp_transactions`**: `id`, `user_id`, `amount` (≠ 0), `event_type` (`item_completed`, `submission_approved`, `path_completed`, `correction`), `source_type`, `source_id`, `idempotency_key` unique, `reason` (obrigatório em correção), `created_by`, `created_at`. Imutável. Chave idempotente: `item:<item_id>:user:<user_id>` para itens, `path:<path_id>:user:<user_id>` para conclusão de trilha (uma por pessoa, D41).
 - **`level_rules`** (D14): `level` PK, `minimum_xp` unique crescente; nível 1 com `minimum_xp = 0`.
   Valores iniciais pela fórmula 125 × n × (n − 1), do nível 1 ao 20 (0; 250; 750; 1.500; 2.500; ...;
@@ -143,7 +158,7 @@ Conceitual; o nome e o tipo final das colunas são fixados na migração.
 
 ### Métricas de acompanhamento (Fase 7, D48)
 - Sem tabela própria: as métricas de RB-09 são calculadas a partir de `item_progress`,
-  `submissions`, `reviews`, `xp_transactions`, `user_titles`, `path_event_members` e `profiles`.
+  `submissions`, `reviews`, `xp_transactions`, `user_competencies`, `path_event_members` e `profiles`.
 - Expostas por funções do banco que verificam o papel (`reviewer` ou superior para métricas de
   outras pessoas; o próprio usuário para os seus valores) e retornam só os campos das métricas,
   nunca o e-mail.

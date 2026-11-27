@@ -1,6 +1,6 @@
 # Trilhas e gamificação — NPCP Academy
 
-- **Versão:** 1.4 (2026-11-19), a partir da explicação do responsável do produto.
+- **Versão:** 1.6 (2026-11-27), a partir da explicação do responsável do produto.
 - **Status:** especificação; nada implementado. As decisões citadas (`Dnn`) estão em
   `DECISIONS.md`, que prevalece em caso de divergência.
 
@@ -34,42 +34,51 @@ abertas a trainees têm a trilha trainee como pré-requisito.
 
 As trilhas **não são pré-criadas**: as duas principais serão montadas com o CRUD (seção 3).
 
-## 2. Estrutura de uma trilha (D38, D40)
+## 2. Estrutura de uma trilha (D38, D40, D53, D55)
 
 ```
 Trilha
-├── Bloco 1
-│   ├── Itens de conteúdo (vídeos, prioritariamente do YouTube)
-│   ├── Mini entregas (questões abertas, links para repositórios ou outros links)
+├── Bloco 1  (concede a competência do bloco, que é o título de perfil)
+│   ├── Módulo de vídeos A   (vídeos 1, 2, 3)
+│   ├── Entrega              (ex.: questão aberta)
+│   ├── Módulo de vídeos B   (vídeos 4, 5, 6)
+│   ├── Entrega              (ex.: link de repositório)
 │   └── Entrega final do bloco
 ├── Bloco 2
 │   └── ...
 └── Entrega geral da trilha (link para outra plataforma, feita durante o período da trilha)
 ```
 
-- **Bloco:** unidade de estudo dentro da trilha. Reúne conteúdos e mini entregas, tem
-  ordem dentro da trilha e concede um **título de perfil** quando concluído (seção 5).
-- **Itens do bloco**, por tipo:
+- **Bloco:** unidade de estudo dentro da trilha, com ordem. Tem uma **competência própria**
+  (nome e descrição), criada junto com o bloco e editável depois. Ao concluir o bloco, a pessoa
+  conquista essa competência, que também é o seu **título de perfil** (seção 5).
+- **Módulo de vídeos (D55):** conjunto de vídeos dentro do bloco, com título. Todo vídeo fica
+  em um módulo.
+- **Sequência do bloco:** módulos e entregas são irmãos e compartilham a mesma ordem. O padrão
+  é módulo, entrega, módulo, entrega, mas a entrega não precisa estar ligada a um módulo.
+- **Itens**, por tipo:
 
-| Tipo | O que a pessoa faz | Evidência | Conclusão |
-|---|---|---|---|
-| Vídeo | Assiste a um conteúdo externo (link, prioritariamente YouTube) | — | Autodeclarada |
-| Questão aberta | Responde por escrito a uma pergunta sobre o conteúdo | Texto | Revisão por responsável técnico |
-| Entrega por link | Envia um link (repositório GitHub ou outro) | URL | Revisão |
-| Entrega final do bloco | Entrega que fecha o bloco | URL e/ou texto | Revisão |
+| Tipo | Onde fica | O que a pessoa faz | Evidência | Conclusão |
+|---|---|---|---|---|
+| Vídeo | Em um módulo | Assiste a um conteúdo externo (link, prioritariamente YouTube) | — | Autodeclarada |
+| Questão aberta | No bloco | Responde por escrito a uma pergunta sobre o conteúdo | Texto | Revisão |
+| Entrega por link | No bloco | Envia um link (repositório GitHub ou outro) | URL | Revisão |
+| Entrega final do bloco | No bloco | Entrega que fecha o bloco (uma por bloco) | URL e/ou texto | Revisão |
+| Entrega geral da trilha | Na trilha | Projeto feito durante o período da trilha (uma por trilha) | URL e/ou texto | Revisão |
 
-- **Entrega geral da trilha:** uma por trilha, normalmente um link para outra plataforma.
-  Fica disponível durante todo o período da trilha, sem esperar os blocos.
-- **Quantidade:** uma trilha tem vários blocos; cada bloco tem vários vídeos, várias
-  atividades (questões abertas e entregas por link) e **uma** entrega final do bloco. A
-  entrega geral é única por trilha (D45).
+- **Entrega geral da trilha:** fica disponível durante todo o período da trilha, sem esperar os
+  blocos (D45).
 - **Conclusão:**
   - bloco concluído = todos os itens publicados do bloco concluídos (vídeos) ou aprovados
     (entregas);
   - trilha concluída = todos os blocos concluídos **e** a entrega geral aprovada (D32).
+- **Competência (D53):** fica "em desenvolvimento" quando a pessoa conclui ou envia o primeiro
+  item do bloco e é concedida **somente** quando ela conclui o bloco. Não há competência por
+  item nem catálogo separado.
+- **Conquistas permanentes (D54):** competência e XP conquistados nunca são retirados, mesmo que
+  o bloco ou a trilha seja arquivado ou que a competência seja renomeada depois.
 - Vídeos são exibidos como links externos; não há integração com a API do YouTube nem do
   GitHub (fora do escopo do MVP). Assistir a um vídeo não comprova domínio técnico.
-- Competências continuam associadas aos itens com entrega (D10, D11).
 - **Liberação dos blocos (D33):** a pessoa tem acesso a **todos os blocos** da trilha que está
   fazendo desde o início, em qualquer ordem. Não há desbloqueio por bloco; o bloqueio existe
   só entre trilhas (D27, D44).
@@ -79,10 +88,14 @@ Trilha
 ```
 Trilha trainee (3 a 4 blocos de temas diferentes)
 ├── Bloco "Git e GitHub"
-│   ├── Vídeos 1, 2, 3            → Atividade (geralmente questão aberta)
-│   ├── Vídeos 4, 5, 6            → Atividade
-│   ├── Vídeos 7, 8, 9            → Atividade
+│   ├── Módulo 1 (vídeos 1, 2, 3)
+│   ├── Atividade (geralmente questão aberta)
+│   ├── Módulo 2 (vídeos 4, 5, 6)
+│   ├── Atividade
+│   ├── Módulo 3 (vídeos 7, 8, 9)
+│   ├── Atividade
 │   └── Entrega final do bloco: README bem feito em um repositório (link)
+│   Competência (e título de perfil): "Fundamentos de Git"
 ├── Outros blocos, mesmo formato
 └── Entrega geral: projeto feito em paralelo aos blocos
 ```
@@ -90,7 +103,8 @@ Trilha trainee (3 a 4 blocos de temas diferentes)
 Com a tabela da seção 4, esse bloco vale 9 × 100 + 3 × 300 + 1.500 = **3.300 XP** (27%
 vindo de vídeos), e a trilha com 4 blocos assim, concluída, vale 4 × 3.300 + 5.000 =
 **18.200 XP**, o que leva ao nível 12 (seção 4, níveis).
-O intervalo de vídeos entre atividades é decisão de quem monta o bloco, não regra do sistema.
+Quantos vídeos cada módulo tem e onde entram as atividades é decisão de quem monta o bloco, não
+regra do sistema.
 
 ## 3. Criação e edição de trilhas (D23, D43)
 
@@ -98,12 +112,15 @@ Responsáveis técnicos e gerência têm um CRUD completo de trilhas, sem esquel
 
 - criar, editar, publicar, arquivar trilhas e escolher quais vínculos (trainee, efetivado)
   podem acessar cada uma;
-- criar, ordenar e editar blocos, inclusive o **título** que cada bloco concede;
+- criar, ordenar e editar blocos, com a **competência** de cada um (nome e descrição),
+  criada junto e editável depois;
+- criar, ordenar e editar **módulos de vídeos** e as entregas na sequência do bloco;
 - criar, ordenar e editar itens de cada bloco (tipo, enunciado, links, critérios de
-  aprovação, competências associadas);
+  aprovação);
 - definir a entrega geral da trilha e os pré-requisitos entre trilhas;
 - criar **eventos** da trilha, com período, membros designados e prazos (seções 3.1 e 3.2);
 - rascunho e publicação: membros só veem conteúdo publicado;
+- arquivar o que foi publicado; apagar só rascunho (D54);
 - editar não apaga progresso, entregas, XP ou títulos já conquistados (D26).
 
 Os valores de XP **não** são definidos item a item no CRUD: seguem a tabela por tipo, mantida
@@ -230,18 +247,22 @@ para dar mais margem de subida de nível em blocos com poucos vídeos.
 A curva é uma suposição a revisar com dados reais do piloto: se todos subirem de nível rápido
 demais, aumentar o fator (125) sem mudar o resto.
 
-## 5. Títulos de perfil (D42)
+## 5. Competência e título de perfil (D42, D53)
 
-- Cada bloco concede um título, definido por quem cria o bloco (ex.: "Fundamentos de Git").
-- O título é conquistado uma única vez, ao concluir o bloco, e nunca é retirado
-  automaticamente; correções seguem a regra de eventos auditáveis (D12, D16).
+A competência do bloco **é** o título de perfil: não são duas coisas.
+
+- Cada bloco tem a sua competência, criada junto com o bloco por quem o monta (ex.:
+  "Fundamentos de Git") e editável depois.
+- É conquistada uma única vez, ao concluir o bloco, e nunca é retirada: nem se o bloco ou a
+  trilha for arquivado, nem se a competência for renomeada (a conquista guarda o nome da época).
+  Correções seguem a regra de eventos auditáveis (D12, D16).
 - Uso:
-  - **Perfil:** compõe a personalização do perfil. A pessoa escolhe um título conquistado para
-    exibir.
+  - **Perfil:** compõe a personalização do perfil. A pessoa escolhe uma competência conquistada
+    para exibir como título.
   - **Ranking geral:** mostra o título escolhido ao lado do nome, do nível e do XP (D20).
-  - **Painel de usuários e dashboards** de responsáveis técnicos e gerência: títulos
-    conquistados por pessoa, uma das métricas de acompanhamento (RB-09 no PRD, D48).
-- Títulos são conquistas de percurso, não certificação (RF-31 segue fora do escopo).
+  - **Painel de usuários e dashboards** de responsáveis técnicos e gerência: competências
+    conquistadas por pessoa, uma das métricas de acompanhamento (RB-09 no PRD, D48).
+- São conquistas de percurso, não certificação (RF-31 segue fora do escopo).
 
 ## 6. Em aberto
 

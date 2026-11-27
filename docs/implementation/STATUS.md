@@ -3,7 +3,7 @@
 Documento vivo: atualizar ao concluir cada etapa. Serve para retomar o trabalho sem depender do histórico de conversa com o agente. Não contém segredos.
 
 - **Atualizado em:** 2026-11-05.
-- **Em andamento:** Fase 3 (conteúdo e trilhas). Etapa 3a (vínculo) pronta e verificada localmente; migração `20261119120000_membership` ainda **não aplicada na nuvem**. Próxima: 3b (esquema de conteúdo).
+- **Em andamento:** Fase 3 (conteúdo e trilhas). 3a (vínculo) em produção. 3b (esquema de conteúdo) pronta e verificada localmente; migração `20261127120000_content` ainda **não aplicada na nuvem**. Próxima: 3c (CRUD de trilhas).
 - **Fases concluídas:** 1 (fundação), 2 (identidade e convites) e 2b (contas e qualidade, em produção). Ver `IMPLEMENTATION_PLAN.md`.
 
 ## Ambientes
@@ -47,6 +47,7 @@ Ver seção "Implementado" de `docs/architecture/DATA_MODEL.md`.
 | `20261018090000_admin_list_users` | RPC `list_users_for_admin` |
 | `20261103120000_account_management` | `account_events`, `set_display_name`, `get_my_account_status`, `change_user_role`, `set_user_disabled` |
 | `20261119120000_membership` | Vínculo trainee/efetivado em perfis e convites, `set_user_membership`, consumo de convite e lista de usuários com vínculo |
+| `20261127120000_content` | Trilhas, pré-requisitos, blocos (com competência), módulos de vídeos, itens, regra de acesso, catálogo e RLS |
 
 ### UI
 Design system (base neutra, cor com função, progresso em chevrons, superfícies em camadas, ícones Lucide, estados de página, diálogo de confirmação). Ver `docs/design/DESIGN_SYSTEM.md`. O dashboard mostra só dados reais: primeiros passos para todos e, para a gerência, contas por status e papel e convites em aberto.
@@ -57,7 +58,7 @@ Revisão de UI/UX em 2026-11-03: foco visível em superfícies escuras, bordas d
 | Tipo | Conteúdo | Como rodar |
 |---|---|---|
 | Unitários/componente (Vitest) | 83 testes: identidade visual (manifest e arquivos da marca), papéis, token, navegação, contraste dos tokens, datas, componentes interativos, progresso em chevrons, resumo do dashboard, validação de nome e senha, mensagens de erro, redirecionamento seguro | `npm test` |
-| Integração (Vitest + Supabase local) | 24 testes: alteração de papel (permitido/negado, próprio papel, conta não ativada, **concorrência entre dois gerentes**), desativação com sessão válida, reativação, histórico de eventos, nome de exibição, perfil alheio, RLS e consumo de convites (válido, reuso, e-mail divergente, expirado, em nome de outro) | `npm run test:integration` |
+| Integração (Vitest + Supabase local) | 58 testes, incluindo conteúdo (permissões por papel, autoria pela sessão, edição, status, exclusão só de rascunho, módulos de vídeos, regras dos itens, ciclos de pré-requisito, acesso por vínculo e pré-requisito, competência do bloco): alteração de papel (permitido/negado, próprio papel, conta não ativada, **concorrência entre dois gerentes**), desativação com sessão válida, reativação, histórico de eventos, nome de exibição, perfil alheio, RLS e consumo de convites (válido, reuso, e-mail divergente, expirado, em nome de outro) | `npm run test:integration` |
 | Manual — e-mail | 9 verificações do convite com Mailpit | `node --env-file-if-exists=.env.development.local scripts/e2e-invite-email.mjs` |
 | CI | Os dois primeiros, mais lint, typecheck e build, a cada push/PR | `.github/workflows/ci.yml` |
 

@@ -19,8 +19,8 @@ Cada critério deve ser validado por teste automatizado, teste manual documentad
 ## Trilhas e conteúdo
 - AC-06: Um membro vê apenas trilhas publicadas.
 - AC-07: Um responsável técnico ou gerente consegue criar, editar, salvar como rascunho e publicar uma trilha; um membro não consegue (D23).
-- AC-08: Uma trilha contém blocos ordenados, cada bloco contém itens ordenados, e a trilha tem uma entrega geral (D38).
-- AC-09: Uma atividade exibe instruções, tipo, critérios, links externos e competências associadas.
+- AC-08: Uma trilha contém blocos ordenados; cada bloco contém módulos de vídeos e entregas numa sequência ordenada; cada módulo contém vídeos ordenados; a trilha tem uma entrega geral (D38, D55).
+- AC-09: Uma atividade exibe instruções, tipo, critérios e links externos; o bloco exibe a sua competência (D53).
 - AC-10: Alterar uma atividade não apaga o histórico de progresso e submissões já existentes (D26).
 - AC-47: Uma trilha com pré-requisito não concluído aparece bloqueada, com o motivo, e o servidor rejeita iniciar suas atividades (D27).
 - AC-48: O modo de conclusão segue o tipo: vídeo é autodeclarado; questão aberta, entrega por link, entrega final do bloco e entrega geral da trilha exigem revisão (D40).
@@ -45,10 +45,10 @@ Cada critério deve ser validado por teste automatizado, teste manual documentad
 
 ## Competências
 - AC-23: Competência pode estar em um dos três estados definidos.
-- AC-24: Iniciar atividade associada marca a competência como "em desenvolvimento" (D10).
-- AC-25: Competência só passa para "demonstrada" após uma submissão aprovada de atividade associada; conclusão autodeclarada não basta (D11).
+- AC-24: A competência do bloco fica "em desenvolvimento" quando a pessoa conclui ou envia o primeiro item do bloco (D53).
+- AC-25: A competência só passa para "demonstrada" quando a pessoa conclui o bloco; concluir ou ter aprovado um item isolado não basta (D53).
 - AC-26: A origem da evidência que fundamentou uma competência demonstrada pode ser consultada por usuários autorizados.
-- AC-27: Alterar uma atividade não apaga evidências de competências anteriores.
+- AC-27: Arquivar um bloco ou uma trilha, ou renomear a competência de um bloco, não retira competências nem XP já conquistados (D54).
 - AC-50: Correção de estado de competência exige motivo, registra autor e não pode ser feita sobre o próprio usuário (D12).
 
 ## XP, níveis e ranking
@@ -64,6 +64,8 @@ Cada critério deve ser validado por teste automatizado, teste manual documentad
 - AC-59: O evento de trilha aceita prazo (data de conclusão) e prazo próprio opcional por bloco, definidos e alterados no CRUD; o que está em atraso aparece sinalizado e continua aceitando envio; trilha sem evento não tem prazo; mudar um prazo não altera XP nem progresso (D31, D50).
 - AC-60: Todos os blocos publicados de uma trilha acessível à pessoa estão disponíveis desde o início, em qualquer ordem (D33).
 - AC-61: O primeiro acesso exige aceite da versão vigente dos termos e do aviso de privacidade, registrado com versão e data; uma nova versão exige novo aceite; ninguém registra aceite em nome de outra pessoa (D34).
+- AC-65: Todo bloco é criado com a sua competência (nome obrigatório); a competência pode ser editada depois, inclusive com o bloco publicado; membro não altera competência (D53).
+- AC-66: Trilha, bloco, módulo ou item publicado só pode ser arquivado; apenas rascunho pode ser apagado; membro não arquiva nem apaga conteúdo (D54).
 - AC-58: Apenas a gerência altera o vínculo de uma conta; a efetivação fica registrada e preserva progresso, XP e títulos (D44).
 - AC-55: Concluir um bloco concede o título do bloco uma única vez; repetir a requisição não duplica o título (D42).
 - AC-56: O ranking e o perfil exibem o título escolhido pela pessoa entre os que ela conquistou (D42).

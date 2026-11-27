@@ -8,10 +8,10 @@ Estado atual de cada fase em `STATUS.md`. Referências `Dnn` apontam para `docs/
 | 1 | Fundação | Concluída | — |
 | 2 | Identidade e convites | Concluída | — |
 | 2b | Contas e qualidade | Concluída | D28, D29, D36, D37 |
-| 3 | Conteúdo e trilhas (CRUD) | Em andamento (3a concluída localmente) | D27, D31, D33, D38–D40, D43–D45, D49, D50 |
-| 4 | Progresso e autodeclaração | Planejada | D10, D40, D41 |
+| 3 | Conteúdo e trilhas (CRUD) | Em andamento (3a em produção; 3b concluída localmente) | D27, D31, D33, D38–D40, D43–D45, D49, D50 |
+| 4 | Progresso e autodeclaração | Planejada | D40, D41, D53 |
 | 5 | Submissões e revisão | Planejada | D3, D4, D19, D25 |
-| 6 | Competências, XP, títulos e ranking | Planejada | D2, D11, D12, D16, D20, D41, D42; D13 e D14 (decididas) |
+| 6 | Competências, XP, títulos e ranking | Planejada | D2, D12, D16, D20, D41, D42, D53, D54; D13 e D14 (decididas) |
 | 7 | Painel gerencial | Planejada | — |
 | 8 | Endurecimento e lançamento | Planejada | D30, D34 |
 
