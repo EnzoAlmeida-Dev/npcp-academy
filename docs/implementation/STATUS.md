@@ -3,7 +3,7 @@
 Documento vivo: atualizar ao concluir cada etapa. Serve para retomar o trabalho sem depender do histórico de conversa com o agente. Não contém segredos.
 
 - **Atualizado em:** 2026-11-05.
-- **Em andamento:** Fase 3 (conteúdo e trilhas). 3a (vínculo) em produção. 3b (esquema de conteúdo) pronta e verificada localmente; migração `20261127120000_content` ainda **não aplicada na nuvem**. Próxima: 3c (CRUD de trilhas).
+- **Em andamento:** Fase 3 (conteúdo e trilhas). 3a (vínculo) em produção. 3b (esquema de conteúdo) pronta e verificada localmente; migração `20261127120000_content` aplicada na nuvem pelo SQL Editor e registrada em `schema_migrations`. Commit local `a5da5be`, ainda não enviado à `main`. Próxima: 3c (CRUD de trilhas).
 - **Fases concluídas:** 1 (fundação), 2 (identidade e convites) e 2b (contas e qualidade, em produção). Ver `IMPLEMENTATION_PLAN.md`.
 
 ## Ambientes
