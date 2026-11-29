@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { SectionTitle } from "@/components/ui/section-title";
+import { AddPanel } from "@/features/content/add-panel";
+import { BlockForm } from "@/features/content/block-form";
 import { Breadcrumbs } from "@/features/content/breadcrumbs";
 import { STATUS_LABELS, STATUS_TONES } from "@/features/content/labels";
+import { MoveButtons } from "@/features/content/move-buttons";
 import { PathForm } from "@/features/content/path-form";
 import { PrerequisitesEditor } from "@/features/content/prerequisites-editor";
 import { getPathForEditor, listPathsForEditor } from "@/features/content/queries";
@@ -40,7 +45,7 @@ export default async function EditPathPage({
   if (!data) {
     notFound();
   }
-  const { path, prerequisites } = data;
+  const { path, blocks, prerequisites } = data;
 
   return (
     <div className="flex flex-col gap-6">
@@ -64,6 +69,54 @@ export default async function EditPathPage({
         <Card className="max-w-2xl">
           <PathForm path={path} />
         </Card>
+      </section>
+
+      <section aria-labelledby="path-blocks" className="flex flex-col gap-3">
+        <SectionTitle id="path-blocks">Blocos</SectionTitle>
+        {blocks.length === 0 ? (
+          <EmptyState
+            title="Nenhum bloco"
+            description="Cada bloco tem a sua competência, módulos de vídeos e entregas."
+          />
+        ) : (
+          <Card flush>
+            <ol className="divide-y divide-border">
+              {blocks.map((block, index) => (
+                <li
+                  key={block.id}
+                  className="flex flex-col gap-2 px-4 py-3.5 transition-colors duration-150 hover:bg-sheet sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+                >
+                  <div className="min-w-0">
+                    <Link
+                      href={`/content/blocks/${block.id}`}
+                      className="text-sm font-semibold text-ink hover:underline"
+                    >
+                      {index + 1}. {block.title}
+                    </Link>
+                    <p className="truncate text-ui text-muted">
+                      Competência: {block.competency_title}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <Badge tone={STATUS_TONES[block.status]}>
+                      {STATUS_LABELS[block.status]}
+                    </Badge>
+                    <MoveButtons
+                      kind="block"
+                      id={block.id}
+                      name={block.title}
+                      isFirst={index === 0}
+                      isLast={index === blocks.length - 1}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </Card>
+        )}
+        <AddPanel label="Novo bloco">
+          <BlockForm pathId={path.id} />
+        </AddPanel>
       </section>
 
       <section aria-labelledby="path-prerequisites" className="flex flex-col gap-3">
