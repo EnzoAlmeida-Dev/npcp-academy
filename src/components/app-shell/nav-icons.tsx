@@ -2,6 +2,7 @@ import {
   BookOpen,
   ClipboardCheck,
   LayoutDashboard,
+  Library,
   Mail,
   Target,
   Users,
@@ -13,6 +14,7 @@ const ICONS: Record<string, LucideIcon> = {
   paths: BookOpen,
   competencies: Target,
   reviews: ClipboardCheck,
+  content: Library,
   invitations: Mail,
   users: Users,
 };

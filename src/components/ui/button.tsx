@@ -22,6 +22,20 @@ const sizes: Record<NonNullable<ButtonProps["size"]>, string> = {
   sm: "h-8 px-3",
 };
 
+/** Classes do botão, para aplicar o mesmo visual em links. */
+export function buttonClasses({
+  variant = "primary",
+  size = "md",
+  className,
+}: Pick<ButtonProps, "variant" | "size" | "className"> = {}) {
+  return cn(
+    "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg font-heading text-ui font-semibold transition-[background-color,border-color,color,transform] duration-150 active:translate-y-px disabled:pointer-events-none disabled:opacity-60",
+    variants[variant],
+    sizes[size],
+    className,
+  );
+}
+
 export function Button({
   variant = "primary",
   size = "md",
@@ -29,14 +43,6 @@ export function Button({
   ...props
 }: ButtonProps) {
   return (
-    <button
-      className={cn(
-        "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg font-heading text-ui font-semibold transition-[background-color,border-color,color,transform] duration-150 active:translate-y-px disabled:pointer-events-none disabled:opacity-60",
-        variants[variant],
-        sizes[size],
-        className,
-      )}
-      {...props}
-    />
+    <button className={buttonClasses({ variant, size, className })} {...props} />
   );
 }

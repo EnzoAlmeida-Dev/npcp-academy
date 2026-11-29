@@ -50,6 +50,15 @@ export const NAV_ITEMS: NavItem[] = [
     status: "soon",
   },
   {
+    key: "content",
+    label: "Conteúdo",
+    description: "Trilhas, blocos, módulos e entregas.",
+    href: "/content",
+    section: "admin",
+    requiredRole: "reviewer",
+    status: "available",
+  },
+  {
     key: "invitations",
     label: "Convites",
     description: "Convide novas pessoas e defina o papel.",

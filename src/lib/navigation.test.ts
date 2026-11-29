@@ -9,6 +9,7 @@ describe("navegacao por papel", () => {
     expect(keys).toContain("paths");
     expect(keys).toContain("competencies");
     expect(keys).not.toContain("reviews");
+    expect(keys).not.toContain("content");
     expect(keys).not.toContain("invitations");
     expect(keys).not.toContain("users");
   });
@@ -17,6 +18,7 @@ describe("navegacao por papel", () => {
     const keys = getNavItemsForRole("reviewer").map((i) => i.key);
     expect(keys).toContain("dashboard");
     expect(keys).toContain("reviews");
+    expect(keys).toContain("content");
     expect(keys).not.toContain("invitations");
     expect(keys).not.toContain("users");
   });
