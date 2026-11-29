@@ -11,6 +11,7 @@ import { SectionTitle } from "@/components/ui/section-title";
 import { AddPanel } from "@/features/content/add-panel";
 import { BlockForm } from "@/features/content/block-form";
 import { Breadcrumbs } from "@/features/content/breadcrumbs";
+import { ItemForm } from "@/features/content/item-form";
 import { STATUS_LABELS, STATUS_TONES } from "@/features/content/labels";
 import { MoveButtons } from "@/features/content/move-buttons";
 import { PathForm } from "@/features/content/path-form";
@@ -45,7 +46,7 @@ export default async function EditPathPage({
   if (!data) {
     notFound();
   }
-  const { path, blocks, prerequisites } = data;
+  const { path, blocks, prerequisites, finals } = data;
 
   return (
     <div className="flex flex-col gap-6">
@@ -117,6 +118,43 @@ export default async function EditPathPage({
         <AddPanel label="Novo bloco">
           <BlockForm pathId={path.id} />
         </AddPanel>
+      </section>
+
+      <section aria-labelledby="path-final" className="flex flex-col gap-3">
+        <div>
+          <SectionTitle id="path-final">Entrega geral da trilha</SectionTitle>
+          <p className="mt-1 max-w-prose text-sm text-muted">
+            Uma entrega ativa por trilha, revisada como as demais. Para trocar, arquive
+            a atual.
+          </p>
+        </div>
+        {finals.length > 0 ? (
+          <Card flush>
+            <ul className="divide-y divide-border">
+              {finals.map((final) => (
+                <li
+                  key={final.id}
+                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 transition-colors duration-150 hover:bg-sheet"
+                >
+                  <Link
+                    href={`/content/items/${final.id}`}
+                    className="text-sm font-semibold text-ink hover:underline"
+                  >
+                    {final.title}
+                  </Link>
+                  <Badge tone={STATUS_TONES[final.status]}>
+                    {STATUS_LABELS[final.status]}
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        ) : null}
+        {finals.some((final) => final.status !== "archived") ? null : (
+          <AddPanel label="Definir entrega geral">
+            <ItemForm mode={{ kind: "path_final", pathId: path.id }} />
+          </AddPanel>
+        )}
       </section>
 
       <section aria-labelledby="path-prerequisites" className="flex flex-col gap-3">

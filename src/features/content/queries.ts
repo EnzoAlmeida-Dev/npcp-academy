@@ -159,7 +159,7 @@ export async function getItemForEditor(itemId: string) {
     item.block_id
       ? supabase
           .from("blocks")
-          .select("id, title, learning_path_id")
+          .select("id, title, learning_path_id, learning_paths(id, title)")
           .eq("id", item.block_id)
           .single()
       : null,
