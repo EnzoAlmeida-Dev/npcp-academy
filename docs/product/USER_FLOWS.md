@@ -15,11 +15,10 @@ Referências `Dnn` apontam para `DECISIONS.md`. A navegação apenas reflete as 
 | Meu perfil | `/profile` | member | Implementada |
 | Dashboard | `/dashboard` | member | Implementada (primeiros passos; visão geral para a gerência) |
 | Trilhas → blocos → itens | `/paths` | member | Planejada (Fase 3) |
-| CRUD de trilhas | a definir | reviewer | Planejada (Fase 3) |
+| Conteúdo (CRUD de trilhas, blocos, módulos e entregas) | `/content` | reviewer | Implementada (3c; eventos na 3d) |
 | Competências | `/competencies` | member | Planejada (Fase 6) |
 | Perfil, XP e ranking | a definir | member | Planejada (Fase 6) |
 | Fila de revisão | `/reviews` | reviewer | Planejada (Fase 5) |
-| Gestão de conteúdo | a definir | reviewer | Planejada (Fase 3) |
 | Convites | `/admin/invitations` | manager | Implementada |
 | Usuários | `/admin/users` | manager | Implementada (papel, vínculo, desativar, reativar) |
 | Painel gerencial | a definir | manager | Planejada (Fase 7) |
@@ -72,7 +71,7 @@ geral da trilha (D40).
    enunciado, links, critérios de aprovação), e define a entrega geral da trilha (D55). O XP vem da tabela por tipo, não do item (D41).
    Define, no evento, a data de conclusão (prazo da trilha) e prazos opcionais por bloco (D31, D50).
    Cria eventos da trilha, com nome, período e membros designados (D49).
-4. Salva como rascunho e pré-visualiza.
+4. Salva como rascunho e confere a estrutura na própria área de conteúdo (D57).
 5. Publica.
 6. O conteúdo fica disponível a membros sem alterar o histórico de atividades já realizadas (D26).
 

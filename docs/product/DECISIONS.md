@@ -3,7 +3,7 @@
 Fonte única para decisões de produto, regras de negócio e política. Os demais
 documentos referenciam os IDs abaixo em vez de repetir ou reinterpretar a decisão.
 
-- **Atualizado em:** 2026-11-19.
+- **Atualizado em:** 2026-11-29.
 - IDs são estáveis: não renumerar. Nova decisão recebe o próximo ID livre.
 - Status: **Decidida** (validada pelo responsável do produto), **Suposição**
   (proposta de baixo impacto e reversível, adotada até confirmação),
@@ -37,6 +37,7 @@ documentos referenciam os IDs abaixo em vez de repetir ou reinterpretar a decis�
 | D54 | Trilha publicada é **só arquivada**, nunca apagada; o mesmo vale para blocos, módulos e itens. Só rascunho, que nenhum membro viu, pode ser apagado. Competência (título), XP e demais conquistas **nunca são retirados**, mesmo que o bloco ou a trilha seja arquivado ou que a competência seja editada; a conquista guarda uma cópia do nome da competência no momento em que foi obtida. | Decidida (mesma regra para blocos, módulos e itens; cópia do nome: Suposição) | Exclusão implementada; conquistas na Fase 6 |
 | D55 | Dentro do bloco há **módulos de vídeos** (conjuntos de vídeos) e entregas, numa sequência única, em geral módulo, entrega, módulo, entrega. A entrega não precisa estar ligada a um módulo: módulos e entregas são irmãos dentro do bloco e compartilham a ordem. Vídeo sempre fica em um módulo. Módulo tem título obrigatório e descrição opcional, e status próprio. | Decidida (título obrigatório e status próprio do módulo: Suposição) | Implementada |
 | D56 | O módulo tem **status próprio** e também mostra o **andamento da conclusão dos seus vídeos**, por membro (ex.: 3 de 5 vídeos concluídos). O andamento é derivado dos vídeos concluídos e não fica armazenado no módulo. Exemplo: módulo "Introdução ao versionamento de código" no bloco Git e GitHub. | Decidida (progresso derivado, sem coluna própria: Suposição) | Pendente (Fases 4 e 6) |
+| D57 | CRUD de conteúdo (3c): área **Conteúdo** em `/content`, no menu Administrar, para responsáveis técnicos e gerência. Ordem por botões subir e descer, que renumeram a sequência. Uma entrega do bloco pode trocar de tipo enquanto nunca foi publicada. A pré-visualização é a própria página de edição até existir a visão do membro (3e). | Suposição | Implementada |
 | D36 | Senha mínima de 8 caracteres para senhas novas ou redefinidas. Contas existentes não precisam trocar a senha. | Decidida | Implementada na aplicação; falta ajustar o painel do Supabase em nuvem |
 
 ## Conteúdo e trilhas
