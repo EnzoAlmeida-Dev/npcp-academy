@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-import type { Membership } from "@/lib/auth/membership";
+import { defaultMembershipForRole, type Membership } from "@/lib/auth/membership";
 import type { Role } from "@/lib/auth/roles";
 import type { Database } from "@/types/database";
 
@@ -87,7 +87,7 @@ export async function createUser(
       .from("profiles")
       .update({
         role,
-        membership: options.membership ?? "trainee",
+        membership: options.membership ?? defaultMembershipForRole(role),
         activated_at: new Date().toISOString(),
         display_name:
           options.displayName === undefined ? "Pessoa Teste" : options.displayName,

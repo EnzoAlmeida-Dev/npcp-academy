@@ -26,8 +26,19 @@ if (!/^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(url)) {
 
 const PASSWORD = "npcp-teste-123";
 const accounts = [
-  { email: "manager@npcp.test", role: "manager", displayName: "Gerência Teste" },
-  { email: "membro@npcp.test", role: "member", displayName: "Membro Teste" },
+  // Gerencia e responsaveis tecnicos sao sempre efetivados (D58).
+  {
+    email: "manager@npcp.test",
+    role: "manager",
+    membership: "efetivado",
+    displayName: "Gerência Teste",
+  },
+  {
+    email: "membro@npcp.test",
+    role: "member",
+    membership: "trainee",
+    displayName: "Membro Teste",
+  },
 ];
 
 const admin = createClient(url, serviceRoleKey, {
@@ -63,6 +74,7 @@ for (const account of accounts) {
     id: data.user.id,
     display_name: account.displayName,
     role: account.role,
+    membership: account.membership,
     activated_at: new Date().toISOString(),
   });
 

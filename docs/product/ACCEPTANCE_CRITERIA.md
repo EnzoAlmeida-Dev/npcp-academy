@@ -66,7 +66,8 @@ Cada critério deve ser validado por teste automatizado, teste manual documentad
 - AC-61: O primeiro acesso exige aceite da versão vigente dos termos e do aviso de privacidade, registrado com versão e data; uma nova versão exige novo aceite; ninguém registra aceite em nome de outra pessoa (D34).
 - AC-65: Todo bloco é criado com a sua competência (nome obrigatório); a competência pode ser editada depois, inclusive com o bloco publicado; membro não altera competência (D53).
 - AC-66: Trilha, bloco, módulo ou item publicado só pode ser arquivado; apenas rascunho pode ser apagado; membro não arquiva nem apaga conteúdo (D54).
-- AC-58: Apenas a gerência altera o vínculo de uma conta; a efetivação fica registrada e preserva progresso, XP e títulos (D44).
+- AC-58: Apenas a gerência altera o vínculo de uma conta de membro; a efetivação fica registrada e preserva progresso, XP e títulos (D44, D58).
+- AC-67: Responsável técnico e gerência são sempre efetivados: o convite para esses papéis é gravado e consumido como efetivado, a promoção de um trainee o efetiva e fica registrada, a tela de Usuários não oferece o vínculo deles e o banco recusa defini-lo como trainee (D58).
 - AC-55: Concluir um bloco concede o título do bloco uma única vez; repetir a requisição não duplica o título (D42).
 - AC-56: O ranking e o perfil exibem o título escolhido pela pessoa entre os que ela conquistou (D42).
 - AC-52: A gerência oculta um perfil do ranking; o perfil some do ranking para todos, a ação fica registrada e apenas a gerência pode desfazê-la (D35).
@@ -93,6 +94,7 @@ Cada critério deve ser validado por teste automatizado, teste manual documentad
 - Membro tenta iniciar atividade de trilha bloqueada.
 - Trainee tenta abrir, por URL direta, uma trilha restrita a efetivados.
 - Membro tenta alterar o próprio vínculo.
+- Gerência tenta definir como trainee um responsável técnico ou outro gerente.
 - Membro tenta consultar as métricas de acompanhamento de outra pessoa.
 - Conta desativada tenta acessar com sessão ainda válida.
 - Duas requisições concorrentes tentam assumir a mesma revisão.

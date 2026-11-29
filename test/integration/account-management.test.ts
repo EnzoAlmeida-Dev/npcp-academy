@@ -49,10 +49,10 @@ describe("change_user_role", () => {
     const { data: events } = await manager.client
       .from("account_events")
       .select("*")
-      .eq("user_id", member.id);
+      .eq("user_id", member.id)
+      .eq("event_type", "role_changed");
     expect(events).toHaveLength(1);
     expect(events?.[0]).toMatchObject({
-      event_type: "role_changed",
       old_value: "member",
       new_value: "reviewer",
       actor_id: manager.id,
@@ -298,5 +298,86 @@ describe("set_user_membership (D44)", () => {
     const trainee = await createUser("member", { membership: "trainee" });
     const { data } = await manager.client.rpc("list_users_for_admin");
     expect(data?.find((u) => u.id === trainee.id)?.membership).toBe("trainee");
+  });
+});
+
+describe("vinculo por papel (D58)", () => {
+  const membershipEvents = async (userId: string) =>
+    (
+      await admin
+        .from("account_events")
+        .select("old_value, new_value, actor_id")
+        .eq("user_id", userId)
+        .eq("event_type", "membership_changed")
+    ).data;
+
+  it.each(["reviewer", "manager"] as const)(
+    "promover um trainee a %s efetiva a conta e registra o autor",
+    async (role) => {
+      const manager = await createUser("manager");
+      const trainee = await createUser("member", { membership: "trainee" });
+
+      const { error } = await manager.client.rpc("change_user_role", {
+        p_user_id: trainee.id,
+        p_role: role,
+      });
+      expect(error).toBeNull();
+      expect((await profileOf(trainee.id))?.membership).toBe("efetivado");
+      expect(await membershipEvents(trainee.id)).toEqual([
+        { old_value: "trainee", new_value: "efetivado", actor_id: manager.id },
+      ]);
+    },
+  );
+
+  it("promover um efetivado nao registra mudanca de vinculo", async () => {
+    const manager = await createUser("manager");
+    const member = await createUser("member", { membership: "efetivado" });
+    await manager.client.rpc("change_user_role", {
+      p_user_id: member.id,
+      p_role: "reviewer",
+    });
+    expect(await membershipEvents(member.id)).toEqual([]);
+  });
+
+  it("rebaixar a membro mantem efetivado e a gerencia pode voltar a trainee", async () => {
+    const manager = await createUser("manager");
+    const reviewer = await createUser("reviewer");
+    await manager.client.rpc("change_user_role", {
+      p_user_id: reviewer.id,
+      p_role: "member",
+    });
+    expect((await profileOf(reviewer.id))?.membership).toBe("efetivado");
+
+    const { error } = await manager.client.rpc("set_user_membership", {
+      p_user_id: reviewer.id,
+      p_membership: "trainee",
+    });
+    expect(error).toBeNull();
+    expect((await profileOf(reviewer.id))?.membership).toBe("trainee");
+  });
+
+  it.each(["reviewer", "manager"] as const)(
+    "gerencia nao define vinculo de %s",
+    async (role) => {
+      const manager = await createUser("manager");
+      const target = await createUser(role);
+      const { error } = await manager.client.rpc("set_user_membership", {
+        p_user_id: target.id,
+        p_membership: "trainee",
+      });
+      expect(error?.message).toContain("membership_only_for_members");
+      expect((await profileOf(target.id))?.membership).toBe("efetivado");
+    },
+  );
+
+  it("mesmo a escrita privilegiada nao deixa responsavel tecnico como trainee", async () => {
+    const reviewer = await createUser("reviewer", { membership: "trainee" });
+    expect((await profileOf(reviewer.id))?.membership).toBe("efetivado");
+
+    await admin
+      .from("profiles")
+      .update({ membership: "trainee" })
+      .eq("id", reviewer.id);
+    expect((await profileOf(reviewer.id))?.membership).toBe("efetivado");
   });
 });

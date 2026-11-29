@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import type { ActionState } from "@/lib/action-state";
 import { requireRole } from "@/lib/auth/authorize";
+import { membershipForRole } from "@/lib/auth/membership";
 import { newPasswordSchema, PASSWORD_MIN_LENGTH } from "@/lib/auth/password";
 import { getAppServerEnv } from "@/lib/env.server";
 import { createClient } from "@/lib/supabase/server";
@@ -12,11 +13,17 @@ import { createClient } from "@/lib/supabase/server";
 import { getInvitationInfo } from "./info";
 import { generateInviteToken, hashToken, normalizeEmail } from "./token";
 
-const createInvitationSchema = z.object({
-  email: z.string().email(),
-  role: z.enum(["member", "reviewer", "manager"]),
-  membership: z.enum(["trainee", "efetivado"]),
-});
+// O vinculo so e escolhido para member (D58); para os demais papeis o
+// formulario nao o envia e o valor e forcado abaixo (e no banco).
+const createInvitationSchema = z
+  .object({
+    email: z.string().email(),
+    role: z.enum(["member", "reviewer", "manager"]),
+    membership: z.enum(["trainee", "efetivado"]).optional(),
+  })
+  .refine((data) => data.role !== "member" || data.membership !== undefined, {
+    path: ["membership"],
+  });
 
 export async function createInvitationAction(
   _prev: ActionState,
@@ -30,7 +37,7 @@ export async function createInvitationAction(
   const parsed = createInvitationSchema.safeParse({
     email: formData.get("email"),
     role: formData.get("role"),
-    membership: formData.get("membership"),
+    membership: formData.get("membership") ?? undefined,
   });
   if (!parsed.success) {
     return { error: "Informe um e-mail válido, um papel e um vínculo." };
@@ -48,7 +55,10 @@ export async function createInvitationAction(
     email_normalized: normalizeEmail(parsed.data.email),
     token_hash: tokenHash,
     role: parsed.data.role,
-    membership: parsed.data.membership,
+    membership: membershipForRole(
+      parsed.data.role,
+      parsed.data.membership ?? "efetivado",
+    ),
     expires_at: expiresAt,
     created_by: manager.id,
   });

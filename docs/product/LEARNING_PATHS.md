@@ -16,15 +16,18 @@ Haverá duas trilhas principais:
 | Trilha trainee | Membros trainees (obrigatória para eles) |
 | Trilha geral | Principalmente membros efetivados |
 
-**Vínculo da pessoa.** Toda conta tem um vínculo, **trainee** ou **efetivado**, independente do
-papel (membro, responsável técnico, gerência), que trata de permissões. Regras:
+**Vínculo da pessoa.** Toda conta tem um vínculo, **trainee** ou **efetivado**, que define o
+acesso às trilhas; as permissões vêm do papel (membro, responsável técnico, gerência). Só o
+papel **membro** pode ser trainee. Regras:
 
 - **Efetivado** tem acesso a todas as trilhas publicadas.
 - **Trainee** precisa concluir a trilha trainee antes de acessar as demais.
-- A gerência define o vínculo no convite e o altera na tela de Usuários; a efetivação é essa
-  alteração, registrada em histórico com autor e data. Progresso, XP e títulos são mantidos
-  (Suposição).
-- Responsáveis técnicos e gerência são efetivados por padrão (Suposição).
+- A gerência define o vínculo de **membros** no convite e o altera na tela de Usuários; a
+  efetivação é essa alteração, registrada em histórico com autor e data. Progresso, XP e
+  títulos são mantidos (Suposição).
+- Responsáveis técnicos e gerência são **sempre efetivados** (D58): o vínculo deles não é
+  escolhido nem alterado. Promover um trainee o efetiva e fica no histórico; quem volta a
+  ser membro continua efetivado até a gerência alterar (Suposição).
 
 **Público editável no CRUD.** Ao criar ou editar uma trilha, quem a mantém escolhe quais
 vínculos podem acessá-la (trainee, efetivado ou ambos) e quais trilhas são pré-requisito

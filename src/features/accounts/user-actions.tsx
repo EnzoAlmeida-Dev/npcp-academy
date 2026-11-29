@@ -11,6 +11,7 @@ import type { ActionState } from "@/lib/action-state";
 import {
   MEMBERSHIP_LABELS,
   MEMBERSHIPS,
+  roleHasMembershipChoice,
   type Membership,
 } from "@/lib/auth/membership";
 import { ROLE_LABELS, type Role } from "@/lib/auth/roles";
@@ -212,20 +213,31 @@ export function UserActions({
         fieldLabel="Papel"
         action={changeUserRoleAction}
         title="Alterar papel?"
-        note="A mudança vale a partir do próximo acesso e fica registrada."
+        note="A mudança vale a partir do próximo acesso e fica registrada. Responsáveis técnicos e gerência são sempre efetivados."
       />
-      <ChangeChoice
-        userId={userId}
-        name={name}
-        current={membership}
-        options={MEMBERSHIPS}
-        labels={MEMBERSHIP_LABELS}
-        field="membership"
-        fieldLabel="Vínculo"
-        action={changeUserMembershipAction}
-        title="Alterar vínculo?"
-        note="O vínculo define o acesso às trilhas. Progresso, XP e títulos são mantidos, e a mudança fica registrada."
-      />
+      {roleHasMembershipChoice(role) ? (
+        <ChangeChoice
+          // Recria o seletor quando o vinculo muda por outra acao (promocao).
+          key={membership}
+          userId={userId}
+          name={name}
+          current={membership}
+          options={MEMBERSHIPS}
+          labels={MEMBERSHIP_LABELS}
+          field="membership"
+          fieldLabel="Vínculo"
+          action={changeUserMembershipAction}
+          title="Alterar vínculo?"
+          note="O vínculo define o acesso às trilhas. Progresso, XP e títulos são mantidos, e a mudança fica registrada."
+        />
+      ) : (
+        <div className="flex flex-col gap-1">
+          <span className="text-xs text-muted">Vínculo</span>
+          <span className="flex h-8 items-center text-ui text-ink">
+            {MEMBERSHIP_LABELS[membership]}
+          </span>
+        </div>
+      )}
       <ToggleDisabled userId={userId} name={name} disabled={disabled} />
     </div>
   );

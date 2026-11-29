@@ -30,7 +30,8 @@ termos podem mudar durante essa fase, e a sua experiência ajuda a melhorar a pl
 - Só quem recebeu um convite da gerência, para o e-mail indicado no convite.
 - Cada pessoa tem uma conta, pessoal e intransferível. Não compartilhe sua senha.
 - Seu **papel** (membro, responsável técnico ou gerência) e seu **vínculo** (trainee ou
-  efetivado) definem o que você pode ver e fazer. A gerência pode alterá-los.
+  efetivado) definem o que você pode ver e fazer. A gerência pode alterá-los; responsáveis
+  técnicos e gerência são sempre efetivados.
 
 ### 3. Como usar
 Você se compromete a:

@@ -24,7 +24,7 @@ Referências `Dnn` apontam para `DECISIONS.md`. A navegação apenas reflete as 
 | Painel gerencial | a definir | manager | Planejada (Fase 7) |
 
 ## Fluxo A: primeiro acesso
-1. Gerência cria convite para o e-mail, o papel e o vínculo (trainee ou efetivado) do novo usuário e copia o link (D5, D7, D44).
+1. Gerência cria convite para o e-mail e o papel do novo usuário e copia o link (D5, D7). Para o papel membro, escolhe o vínculo (trainee ou efetivado); responsável técnico e gerência entram como efetivados (D44, D58).
 2. Usuário abre o link; o sistema valida token, validade e estado do convite e mostra o e-mail convidado (somente leitura).
 3. Usuário define a senha (mínimo de 8 caracteres, D36) e cria a conta.
 4. Supabase envia e-mail de confirmação; o usuário confirma pelo link (D22).
@@ -85,7 +85,7 @@ geral da trilha (D40).
 1. Gerência abre a lista de usuários.
 2. Altera o papel de um usuário (por exemplo, para repassar gerência ou responsabilidade técnica à próxima leva, D21).
 3. Desativa a conta de quem deixou o núcleo ou reativa uma conta desativada (D9).
-4. Efetiva um trainee, alterando o vínculo para efetivado: ele passa a acessar todas as trilhas, com progresso, XP e títulos mantidos (D44).
+4. Efetiva um trainee, alterando o vínculo para efetivado: ele passa a acessar todas as trilhas, com progresso, XP e títulos mantidos (D44). Promover um trainee a responsável técnico ou gerência também o efetiva; o vínculo só é alterável em contas de membro (D58).
 5. O sistema impede alterar o próprio papel e rebaixar ou desativar o último gerente ativo (D29), e registra autor e data de cada mudança.
 
 ## Fluxo H: recuperação de senha

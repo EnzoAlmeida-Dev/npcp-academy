@@ -5,7 +5,7 @@ Referências `Dnn` apontam para `docs/product/DECISIONS.md`. A seção "Implemen
 ## Implementado
 
 ### `membership` (enum)
-`trainee`, `efetivado` — vínculo da pessoa, independente do papel (D44).
+`trainee`, `efetivado` — vínculo da pessoa, que define o acesso às trilhas (D44). Só o papel `member` pode ser `trainee` (D58).
 
 ### `user_role` (enum)
 `member`, `reviewer`, `manager` — hierarquia via `role_rank()` (D1).
@@ -16,7 +16,7 @@ Referências `Dnn` apontam para `docs/product/DECISIONS.md`. A seção "Implemen
 | `id` | uuid PK | = `auth.users.id`, `on delete cascade` |
 | `display_name` | text null | Obrigatório pela aplicação antes do uso (D28); nulo até ser definido |
 | `role` | `user_role` | default `member`; definido pelo convite |
-| `membership` | `membership` | default `trainee`; definido pelo convite e alterado só pela gerência (D44). Contas anteriores a 2026-11-19 viraram `efetivado` |
+| `membership` | `membership` | default `trainee`; definido pelo convite e alterado só pela gerência, em contas `member` (D44). CHECK `profiles_membership_by_role` e gatilho: outros papéis são `efetivado` (D58). Contas anteriores a 2026-11-19 viraram `efetivado` |
 | `activated_at` | timestamptz null | Preenchido ao consumir o convite |
 | `disabled_at` | timestamptz null | Conta desativada quando preenchido (D9) |
 | `created_at`, `updated_at` | timestamptz | `updated_at` por trigger |
@@ -32,7 +32,7 @@ Referências `Dnn` apontam para `docs/product/DECISIONS.md`. A seção "Implemen
 | `email_normalized` | text | CHECK: minúsculo e sem espaços |
 | `token_hash` | text unique | SHA-256 do token; o token bruto não é armazenado |
 | `role` | `user_role` | Papel concedido no consumo (D5) |
-| `membership` | `membership` | Vínculo concedido no consumo (D44); default `trainee` |
+| `membership` | `membership` | Vínculo concedido no consumo (D44); default `trainee`; CHECK `invitations_membership_by_role` e gatilho: papéis diferentes de `member` gravam `efetivado` (D58) |
 | `expires_at` | timestamptz | CHECK: posterior a `created_at` |
 | `used_at`, `used_by` | timestamptz, uuid → profiles | CHECK: `used_by` exige `used_at` (`used_by` vira nulo se o usuário for excluído) |
 | `revoked_at` | timestamptz null | |
@@ -51,11 +51,11 @@ Referências `Dnn` apontam para `docs/product/DECISIONS.md`. A seção "Implemen
 | `list_users_for_admin()` | Gerência; perfis (com papel e vínculo) + e-mail de `auth.users` |
 | `set_display_name(name)` | Próprio usuário ativo (`auth.uid()`); 2–60 caracteres, sem espaços nas pontas (D28) |
 | `get_my_account_status()` | Próprio usuário, inclusive inativo/desativado: `activated`, `disabled` |
-| `change_user_role(user_id, role)` | Gerência; não altera o próprio papel nem conta não ativada; protege o último gerente (D29); registra evento |
+| `change_user_role(user_id, role)` | Gerência; não altera o próprio papel nem conta não ativada; protege o último gerente (D29); registra evento; ao promover um trainee, efetiva e registra `membership_changed` (D58) |
 | `set_user_disabled(user_id, disabled)` | Gerência; não altera a própria conta; protege o último gerente; registra evento (D9) |
-| `set_user_membership(user_id, membership)` | Gerência; não altera o próprio vínculo nem conta não ativada; registra evento `membership_changed` (D44) |
+| `set_user_membership(user_id, membership)` | Gerência; só contas com papel `member` (`membership_only_for_members`); não altera o próprio vínculo nem conta não ativada; registra evento `membership_changed` (D44, D58) |
 | `lock_managers_and_authorize()`, `other_active_managers(id)` | Internas: bloqueiam as linhas de gerentes e revalidam o chamador, para que operações concorrentes não deixem o sistema sem gerente |
-| `handle_new_user`, `set_updated_at` | Triggers |
+| `handle_new_user`, `set_updated_at`, `enforce_membership_by_role` | Triggers; o último força `efetivado` em perfis e convites de papéis diferentes de `member` (D58) |
 
 ### `account_events`
 | Coluna | Tipo | Notas |

@@ -123,6 +123,8 @@ const { error: upsertError } = await supabase.from("profiles").upsert({
   id: user.id,
   display_name: existing?.display_name ?? null,
   role: "manager",
+  // Gerencia e sempre efetivada (D58).
+  membership: "efetivado",
   activated_at: existing?.activated_at ?? new Date().toISOString(),
 });
 

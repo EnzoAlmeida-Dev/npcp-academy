@@ -3,6 +3,8 @@ const MESSAGES: Record<string, string> = {
   cannot_change_own_role: "Você não pode alterar o próprio papel.",
   cannot_change_own_status: "Você não pode desativar a própria conta.",
   cannot_change_own_membership: "Você não pode alterar o próprio vínculo.",
+  membership_only_for_members:
+    "Só contas com papel de membro mudam de vínculo. Responsáveis técnicos e gerência são sempre efetivados.",
   last_manager:
     "Esta ação deixaria a plataforma sem gerente ativo. Promova outra pessoa à gerência antes.",
   user_not_found: "Usuário não encontrado.",

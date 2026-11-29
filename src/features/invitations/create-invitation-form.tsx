@@ -16,6 +16,7 @@ import {
   defaultMembershipForRole,
   MEMBERSHIP_LABELS,
   MEMBERSHIPS,
+  roleHasMembershipChoice,
   type Membership,
 } from "@/lib/auth/membership";
 import type { Role } from "@/lib/auth/roles";
@@ -50,7 +51,7 @@ export function CreateInvitationForm() {
             onChange={(event) => {
               const next = event.target.value as Role;
               setRole(next);
-              // Sugestao pelo papel; a gerencia pode trocar em seguida.
+              // Member: sugestao que a gerencia pode trocar. Demais: fixo (D58).
               setMembership(defaultMembershipForRole(next));
             }}
           >
@@ -66,6 +67,10 @@ export function CreateInvitationForm() {
             id="membership"
             name="membership"
             value={membership}
+            disabled={!roleHasMembershipChoice(role)}
+            aria-describedby={
+              roleHasMembershipChoice(role) ? undefined : "membership-hint"
+            }
             onChange={(event) =>
               setMembership(event.target.value as Membership)
             }
@@ -82,6 +87,12 @@ export function CreateInvitationForm() {
           {pending ? "Criando..." : "Criar convite"}
         </Button>
       </form>
+
+      {roleHasMembershipChoice(role) ? null : (
+        <p id="membership-hint" className="mt-3 text-xs text-muted">
+          Responsáveis técnicos e gerência são sempre efetivados.
+        </p>
+      )}
 
       {state.error ? (
         <FormMessage className="mt-4">{state.error}</FormMessage>

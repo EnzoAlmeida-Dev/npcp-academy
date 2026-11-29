@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 
 import { afterAll, describe, expect, it } from "vitest";
 
-import { createUser, deleteCreatedUsers, profileOf } from "./helpers";
+import { admin, createUser, deleteCreatedUsers, profileOf } from "./helpers";
 
 afterAll(deleteCreatedUsers);
 
@@ -35,6 +35,36 @@ async function createInvitation(options: {
   }
   return token;
 }
+
+describe("vinculo no convite (D58)", () => {
+  it.each(["reviewer", "manager"] as const)(
+    "convite de %s como trainee e gravado e consumido como efetivado",
+    async (role) => {
+      const invited = await createUser("member", { activate: false });
+      const token = await createInvitation({
+        email: invited.email,
+        role,
+        membership: "trainee",
+      });
+      const stored = await admin
+        .from("invitations")
+        .select("membership")
+        .eq("token_hash", hash(token))
+        .single();
+      expect(stored.data?.membership).toBe("efetivado");
+
+      const { error } = await invited.client.rpc("consume_invitation", {
+        p_token_hash: hash(token),
+        p_user_id: invited.id,
+      });
+      expect(error).toBeNull();
+      expect(await profileOf(invited.id)).toMatchObject({
+        role,
+        membership: "efetivado",
+      });
+    },
+  );
+});
 
 describe("convites (RLS)", () => {
   it("membro nao cria nem lista convites", async () => {

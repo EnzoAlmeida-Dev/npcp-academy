@@ -64,7 +64,8 @@ especificados em `docs/product/LEARNING_PATHS.md`. Resumo:
 
 - Duas trilhas principais: trainee e geral (D39). Toda conta tem um vínculo, trainee ou
   efetivado; efetivado acessa todas as trilhas, trainee precisa concluir a trilha trainee
-  antes. Cada trilha define no CRUD quais vínculos podem acessá-la (D44).
+  antes. Só o papel membro pode ser trainee; responsáveis técnicos e gerência são sempre
+  efetivados (D58). Cada trilha define no CRUD quais vínculos podem acessá-la (D44).
 - Trilha → blocos → módulos de vídeos e entregas (questões abertas, entregas por link e
   entrega final do bloco), mais a entrega geral da trilha (D38, D40, D55).
 - Trilhas, blocos e itens são criados por CRUD por responsáveis técnicos e gerência, sem
@@ -111,7 +112,7 @@ link, entrega final do bloco) e também a entrega geral da trilha.
 - RF-35 Recuperação de senha por e-mail (D8).
 - RF-37 Competências conquistadas exibidas como título de perfil: no perfil (a pessoa escolhe qual exibir), no ranking e como métrica nos painéis (D42, D53).
 - RF-38 Tabela de XP por tipo de item, mantida pela gerência (D41).
-- RF-39 Vínculo trainee/efetivado por conta, definido pela gerência, e acesso às trilhas por vínculo configurável no CRUD (D44).
+- RF-39 Vínculo trainee/efetivado por conta, definido pela gerência para membros e fixo em efetivado para responsáveis técnicos e gerência, e acesso às trilhas por vínculo configurável no CRUD (D44, D58).
 - RF-40 Prazos definidos no evento de trilha, com prazo próprio opcional por bloco, e sinalização de atraso (D31, D50).
 - RF-41 Termos de uso e aviso de privacidade, com aceite versionado no primeiro acesso (D34).
 - RF-42 Métricas de acompanhamento dos membros e taxa de conclusão por evento de trilha nos dashboards da gerência e dos responsáveis técnicos (D48, RB-09).
