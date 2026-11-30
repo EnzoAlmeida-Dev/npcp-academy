@@ -69,8 +69,9 @@ geral da trilha (D40).
    editada depois (D53).
 3. Monta a sequência de cada bloco: módulos de vídeos (com os vídeos) e entregas (tipo,
    enunciado, links, critérios de aprovação), e define a entrega geral da trilha (D55). O XP vem da tabela por tipo, não do item (D41).
-   Define, no evento, a data de conclusão (prazo da trilha) e prazos opcionais por bloco (D31, D50).
-   Cria eventos da trilha, com nome, período e membros designados (D49).
+   Com a trilha publicada, cria **eventos de acompanhamento** (nome, início, conclusão), designa
+   pessoas e define prazos opcionais por bloco (D31, D49, D50, D59, D60). O evento não limita
+   quem faz a trilha; antes do início pode ser apagado e, depois, encerrado ou reaberto.
 4. Salva como rascunho e confere a estrutura na própria área de conteúdo (D57).
 5. Publica.
 6. O conteúdo fica disponível a membros sem alterar o histórico de atividades já realizadas (D26).

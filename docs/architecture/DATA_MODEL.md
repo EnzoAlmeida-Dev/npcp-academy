@@ -111,6 +111,27 @@ para rascunho. `published_at` guarda a primeira publicação.
 - Membros leem trilhas publicadas abertas ao seu vínculo (mesmo bloqueadas, para o catálogo
   explicar o motivo) e, de trilhas acessíveis, só blocos, módulos e itens publicados.
 
+### Eventos de acompanhamento (Fase 3d, migração `20261129140000_path_events`)
+O evento só acompanha: não libera nem bloqueia a trilha (D59). Datas são dias; "hoje" é
+`today_sao_paulo()` (horário de Brasília, D60).
+
+| Tabela | Colunas principais | Regras no banco |
+|---|---|---|
+| `path_events` | `learning_path_id`, `name`, `starts_on`, `ends_on` (prazo da trilha para os designados, D50), `closed_on`, autoria | nome 2–120; `ends_on > starts_on`; criado só em trilha publicada; não muda de trilha; `closed_on` sempre gravado como hoje, só depois do início; evento iniciado não tem o início adiado para depois de hoje |
+| `path_event_members` | (`event_id`, `user_id`) PK, `added_by`, `added_at`, `removed_by`, `removed_at` | autoria e datas pelo gatilho; designa só conta ativa com vínculo aberto na trilha, de qualquer papel, sem exigir pré-requisitos; ninguém fica em dois eventos simultâneos da mesma trilha (inclusive ao mudar datas, encerrar ou reabrir); remoção é registro, não exclusão |
+| `path_event_blocks` | (`event_id`, `block_id`) PK, `due_on`, `updated_by`, `updated_at` | bloco da mesma trilha; prazo entre `starts_on` e `ends_on`; encurtar o evento para antes de um prazo é recusado |
+
+- **Simultâneo** = períodos que se cruzam, de `starts_on` até `ends_on` ou `closed_on` (o que
+  vier antes). As escritas que afetam isso são serializadas por um bloqueio por trilha
+  (`lock_path_events`), para que designações concorrentes não furem a regra.
+- **RLS:** só responsáveis técnicos e gerência leem e escrevem. Apagar evento só antes do
+  início (`starts_on > today_sao_paulo()`). Membros ainda não leem eventos (entra na 3e).
+- **`list_event_people(event)`:** responsável técnico e gerência; contas ativas e quem já
+  passou pelo evento, com nome, e-mail (D61), papel, vínculo, se pode ser designado e o nome
+  de outro evento simultâneo em que já está.
+- Atraso não é gravado: será derivado (hoje > prazo e item não concluído) quando existir
+  progresso (Fase 4).
+
 ## Planejado
 
 ### Contas (pendências)
@@ -120,15 +141,6 @@ para rascunho. `published_at` guarda a primeira publicação.
   (o cliente não escolhe a versão); apagada com a conta (D30).
 - **Leitura pública de nome**: fila de revisão e ranking precisam do nome de exibição de outras pessoas; expor por view/RPC que retorne apenas `id` e `display_name`, sem e-mail.
 - **Exclusão de conta** (D30, Fase 8): apaga perfil, credenciais e dados próprios (progresso, submissões, XP, competências) via `on delete cascade`; revisões feitas pela pessoa são mantidas com `reviewer_id` nulo e a cópia `reviewer_name`. Toda nova FK para `profiles` deve declarar esse comportamento.
-
-### Conteúdo — eventos e prazos (Fase 3d)
-- **Eventos de trilha** (D49): `path_events` (`id`, `learning_path_id`, `name`, `starts_at`,
-  `ends_at` (= prazo da trilha, D50), `created_by`, `updated_by`, timestamps; CHECK `ends_at` >
-  `starts_at`) e `path_event_members` (`event_id`, `user_id`) PK composta, com `added_by` e
-  `added_at`. A designação exige acesso à trilha (`user_can_access_path`, validado na escrita).
-- **Prazos** (D31, D50): `path_event_blocks` (`event_id`, `block_id`, `due_at`) para prazos
-  próprios por bloco, com validação de que não passam de `ends_at`. Atraso é derivado (agora >
-  prazo e item não concluído), nunca gravado.
 
 ### Progresso e revisão (Fases 4–5)
 - **`item_progress`**: `id`, `user_id`, `item_id`, `status` (`in_progress`, `completed`), `started_at`, `completed_at`, `updated_at`. Unique (`user_id`, `item_id`). Ausência de linha = não iniciada. Estados de revisão **não** são duplicados aqui (D3).
@@ -162,7 +174,9 @@ para rascunho. `published_at` guarda a primeira publicação.
 - Expostas por funções do banco que verificam o papel (`reviewer` ou superior para métricas de
   outras pessoas; o próprio usuário para os seus valores) e retornam só os campos das métricas,
   nunca o e-mail.
-- A taxa de conclusão usa como denominador os membros ativos de `path_event_members` do evento.
+- A taxa de conclusão por evento usa como denominador os designados ativos de
+  `path_event_members` (sem `removed_at`). A taxa geral da trilha usa quem iniciou ao menos
+  um item, e o painel separa quem está em evento de quem faz por conta própria (D59).
 - Se o cálculo ficar lento, uma view materializada pode ser criada depois, mantendo as mesmas
   definições.
 

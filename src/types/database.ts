@@ -471,6 +471,172 @@ export type Database = {
           },
         ]
       }
+      path_event_blocks: {
+        Row: {
+          block_id: string
+          due_on: string
+          event_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          block_id: string
+          due_on: string
+          event_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          block_id?: string
+          due_on?: string
+          event_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "path_event_blocks_block_id_fkey"
+            columns: ["block_id"]
+            isOneToOne: false
+            referencedRelation: "blocks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "path_event_blocks_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "path_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "path_event_blocks_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      path_event_members: {
+        Row: {
+          added_at: string
+          added_by: string | null
+          event_id: string
+          removed_at: string | null
+          removed_by: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_at?: string
+          added_by?: string | null
+          event_id: string
+          removed_at?: string | null
+          removed_by?: string | null
+          user_id: string
+        }
+        Update: {
+          added_at?: string
+          added_by?: string | null
+          event_id?: string
+          removed_at?: string | null
+          removed_by?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "path_event_members_added_by_fkey"
+            columns: ["added_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "path_event_members_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "path_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "path_event_members_removed_by_fkey"
+            columns: ["removed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "path_event_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      path_events: {
+        Row: {
+          closed_on: string | null
+          created_at: string
+          created_by: string | null
+          ends_on: string
+          id: string
+          learning_path_id: string
+          name: string
+          starts_on: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          closed_on?: string | null
+          created_at?: string
+          created_by?: string | null
+          ends_on: string
+          id?: string
+          learning_path_id: string
+          name: string
+          starts_on: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          closed_on?: string | null
+          created_at?: string
+          created_by?: string | null
+          ends_on?: string
+          id?: string
+          learning_path_id?: string
+          name?: string
+          starts_on?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "path_events_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "path_events_learning_path_id_fkey"
+            columns: ["learning_path_id"]
+            isOneToOne: false
+            referencedRelation: "learning_paths"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "path_events_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           activated_at: string | null
@@ -511,6 +677,10 @@ export type Database = {
     }
     Functions: {
       can_access_path: { Args: { p_path_id: string }; Returns: boolean }
+      can_be_designated: {
+        Args: { p_path_id: string; p_user_id: string }
+        Returns: boolean
+      }
       change_user_role: {
         Args: {
           p_role: Database["public"]["Enums"]["user_role"]
@@ -532,6 +702,20 @@ export type Database = {
       current_profile_role: {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["user_role"]
+      }
+      event_last_day: {
+        Args: { p_closed_on: string; p_ends_on: string }
+        Returns: string
+      }
+      event_overlap_name: {
+        Args: {
+          p_event_id: string
+          p_last_day: string
+          p_path_id: string
+          p_starts_on: string
+          p_user_id: string
+        }
+        Returns: string
       }
       get_invitation_info: {
         Args: { p_token_hash: string }
@@ -575,6 +759,21 @@ export type Database = {
           title: string
         }[]
       }
+      list_event_people: {
+        Args: { p_event_id: string }
+        Returns: {
+          added_at: string
+          conflict_event: string
+          designated: boolean
+          display_name: string
+          eligible: boolean
+          email: string
+          membership: Database["public"]["Enums"]["membership"]
+          removed_at: string
+          role: Database["public"]["Enums"]["user_role"]
+          user_id: string
+        }[]
+      }
       list_users_for_admin: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -591,6 +790,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      lock_path_events: { Args: { p_path_id: string }; Returns: undefined }
       other_active_managers: { Args: { p_user_id: string }; Returns: number }
       revoke_invitation: { Args: { p_invitation_id: string }; Returns: boolean }
       role_rank: {
@@ -609,6 +809,7 @@ export type Database = {
         }
         Returns: Database["public"]["Enums"]["membership"]
       }
+      today_sao_paulo: { Args: Record<PropertyKey, never>; Returns: string }
       user_can_access_path: {
         Args: { p_path_id: string; p_user_id: string }
         Returns: boolean
