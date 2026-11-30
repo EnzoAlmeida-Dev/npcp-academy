@@ -39,6 +39,8 @@ Documento vivo: atualizar ao concluir cada etapa. Serve para retomar o trabalho 
 
 Menu por papel em `src/lib/navigation.ts`; Conteúdo aparece para responsáveis técnicos e gerência; Trilhas, Competências e Revisões aparecem como "em breve".
 
+Esqueleto de carregamento: `loading.tsx` em `(app)` e em cada seção com sub-rotas (`admin`, `content`). Um único arquivo na raiz não cobre trocas dentro da seção; `src/app/loading-coverage.test.ts` cobra o arquivo em seções novas. Conferido em Chrome com build de produção local (2026-11-29): o esqueleto apareceu nas 9 trocas testadas.
+
 Área de conteúdo (`src/features/content/`): server actions com validação zod e o cliente da sessão, deixando RLS e gatilhos decidirem; tudo editável depois de publicado; publicar, arquivar, republicar e apagar só rascunho; ordem por subir e descer (D57).
 
 ### Banco
@@ -65,12 +67,12 @@ Revisão de UI/UX em 2026-11-03: foco visível em superfícies escuras, bordas d
 ## Testes
 | Tipo | Conteúdo | Como rodar |
 |---|---|---|
-| Unitários/componente (Vitest) | 106 testes: conteúdo (validação dos formulários, mensagens de erro, ordenação), identidade visual (manifest e arquivos da marca), papéis, token, navegação, contraste dos tokens, datas, componentes interativos, progresso em chevrons, resumo do dashboard, validação de nome e senha, mensagens de erro, redirecionamento seguro | `npm test` |
+| Unitários/componente (Vitest) | 108 testes: cobertura do esqueleto de carregamento, conteúdo (validação dos formulários, mensagens de erro, ordenação), identidade visual (manifest e arquivos da marca), papéis, token, navegação, contraste dos tokens, datas, componentes interativos, progresso em chevrons, resumo do dashboard, validação de nome e senha, mensagens de erro, redirecionamento seguro | `npm test` |
 | Integração (Vitest + Supabase local) | 67 testes, incluindo vínculo por papel (D58), conteúdo (permissões por papel, autoria pela sessão, edição, status, exclusão só de rascunho, módulos de vídeos, regras dos itens, ciclos de pré-requisito, acesso por vínculo e pré-requisito, competência do bloco): alteração de papel (permitido/negado, próprio papel, conta não ativada, **concorrência entre dois gerentes**), desativação com sessão válida, reativação, histórico de eventos, nome de exibição, perfil alheio, RLS e consumo de convites (válido, reuso, e-mail divergente, expirado, em nome de outro) | `npm run test:integration` |
 | Manual — e-mail | 9 verificações do convite com Mailpit | `node --env-file-if-exists=.env.development.local scripts/e2e-invite-email.mjs` |
 | CI | Os dois primeiros, mais lint, typecheck e build, a cada push/PR | `.github/workflows/ci.yml` |
 
-Última execução (2026-11-29, local): lint OK; typecheck OK; `npm test` 106/106; `npm run test:integration` 67/67; `npm run build` OK. **Não executado:** conferência da área de conteúdo no navegador. O CI do GitHub passou no push da Fase 2b. Telas autenticadas conferidas em Chrome real contra o Supabase local no redesign (2026-11-05), em desktop e celular. **Não executado:** recuperação de senha com e-mail real em produção.
+Última execução (2026-11-29, local): lint OK; typecheck OK; `npm test` 108/108; `npm run test:integration` 67/67; `npm run build` OK. **Não executado:** conferência da área de conteúdo no navegador. O CI do GitHub passou no push da Fase 2b. Telas autenticadas conferidas em Chrome real contra o Supabase local no redesign (2026-11-05), em desktop e celular. **Não executado:** recuperação de senha com e-mail real em produção.
 
 ### Cobertura de critérios de aceitação
 | AC | Estado |
@@ -101,6 +103,7 @@ Revisão de UI/UX em 2026-11-03: foco visível em superfícies escuras, bordas d
 5. RLS de `profiles` só permite ler o próprio perfil (ou tudo, para gerência); fila e ranking exigirão leitura restrita de nomes (ver `DATA_MODEL.md`).
 
 ## Riscos
+- **Troca de página lenta no primeiro acesso (relato de 2 a 2,5 s):** em investigação. Cada navegação faz de 2 a 7 chamadas ao Supabase, com `auth.getUser` e `profiles` em sequência antes dos dados; falta conferir a região das funções no Vercel. Nenhuma otimização aplicada.
 - **Next.js:** atualizado de 16.4.1 para 16.4.6 (2026-11-27), que corrige os 7 avisos de segurança do `npm audit` (0 vulnerabilidades depois). O erro de build alternado (`SecurityFatalError`) não ocorreu em 4 execuções seguidas.
 - **Desenvolvimento contra produção:** sem Supabase local rodando, `npm run dev` usa `.env.local`, que aponta para o projeto em nuvem de produção. Testes manuais e scripts podem criar dados reais. Mitigação: usar o Supabase local para desenvolvimento ou criar um projeto separado de dev.
 - `SUPABASE_SERVICE_ROLE_KEY` não é usada pela aplicação em execução; se estiver configurada no Vercel, pode ser removida.
