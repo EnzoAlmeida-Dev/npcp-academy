@@ -19,8 +19,8 @@ describe("navegacao por papel", () => {
     expect(keys).toContain("dashboard");
     expect(keys).toContain("reviews");
     expect(keys).toContain("content");
+    expect(keys).toContain("users");
     expect(keys).not.toContain("invitations");
-    expect(keys).not.toContain("users");
   });
 
   it("manager ve todos os itens", () => {

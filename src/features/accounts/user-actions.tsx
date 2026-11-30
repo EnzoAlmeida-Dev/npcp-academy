@@ -119,6 +119,16 @@ function ChangeChoice<T extends string>({
   );
 }
 
+/** Valor sem controle de edicao, alinhado com os seletores. */
+function ReadOnlyValue({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="text-xs text-muted">{label}</span>
+      <span className="flex h-8 items-center text-ui text-ink">{value}</span>
+    </div>
+  );
+}
+
 function ToggleDisabled({
   userId,
   name,
@@ -194,27 +204,34 @@ export function UserActions({
   role,
   membership,
   disabled,
+  canManageAccounts,
 }: {
   userId: string;
   name: string;
   role: Role;
   membership: Membership;
   disabled: boolean;
+  /** Gerencia: papel e desativacao. Responsavel tecnico so altera vinculo (D61). */
+  canManageAccounts: boolean;
 }) {
   return (
     <div className="flex flex-wrap items-end gap-3">
-      <ChangeChoice
-        userId={userId}
-        name={name}
-        current={role}
-        options={ROLES}
-        labels={ROLE_LABELS}
-        field="role"
-        fieldLabel="Papel"
-        action={changeUserRoleAction}
-        title="Alterar papel?"
-        note="A mudança vale a partir do próximo acesso e fica registrada. Responsáveis técnicos e gerência são sempre efetivados."
-      />
+      {canManageAccounts ? (
+        <ChangeChoice
+          userId={userId}
+          name={name}
+          current={role}
+          options={ROLES}
+          labels={ROLE_LABELS}
+          field="role"
+          fieldLabel="Papel"
+          action={changeUserRoleAction}
+          title="Alterar papel?"
+          note="A mudança vale a partir do próximo acesso e fica registrada. Responsáveis técnicos e gerência são sempre efetivados."
+        />
+      ) : (
+        <ReadOnlyValue label="Papel" value={ROLE_LABELS[role]} />
+      )}
       {roleHasMembershipChoice(role) ? (
         <ChangeChoice
           // Recria o seletor quando o vinculo muda por outra acao (promocao).
@@ -231,14 +248,11 @@ export function UserActions({
           note="O vínculo define o acesso às trilhas. Progresso, XP e títulos são mantidos, e a mudança fica registrada."
         />
       ) : (
-        <div className="flex flex-col gap-1">
-          <span className="text-xs text-muted">Vínculo</span>
-          <span className="flex h-8 items-center text-ui text-ink">
-            {MEMBERSHIP_LABELS[membership]}
-          </span>
-        </div>
+        <ReadOnlyValue label="Vínculo" value={MEMBERSHIP_LABELS[membership]} />
       )}
-      <ToggleDisabled userId={userId} name={name} disabled={disabled} />
+      {canManageAccounts ? (
+        <ToggleDisabled userId={userId} name={name} disabled={disabled} />
+      ) : null}
     </div>
   );
 }

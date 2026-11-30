@@ -53,7 +53,7 @@ Três papéis fixos e hierárquicos (D1); cada um herda as permissões do anteri
 Usufrui das trilhas: vê trilhas publicadas e desbloqueadas, inicia atividades, registra progresso, envia evidências, consulta feedback, competências, XP e nível próprios e vê o ranking geral. Edita o próprio nome de exibição e pode excluir a própria conta (D30).
 
 ### Responsável técnico (`reviewer`)
-Além do acesso de membro: cria, edita, publica e arquiva qualquer conteúdo (trilhas, blocos, itens, títulos, competências, critérios, valores de XP e pré-requisitos) (D23); revisa entregas na fila compartilhada e fornece feedback; registra correções auditáveis de XP e de competência (D12, D16). Não pode revisar a própria entrega nem corrigir o próprio XP ou competência.
+Além do acesso de membro: cria, edita, publica e arquiva qualquer conteúdo (trilhas, blocos, itens, títulos, competências, critérios, valores de XP e pré-requisitos) (D23); revisa entregas na fila compartilhada e fornece feedback; registra correções auditáveis de XP e de competência (D12, D16). Acessa a tela de Usuários para consultar as contas e alterar o vínculo de membros (D61). Não pode revisar a própria entrega nem corrigir o próprio XP ou competência.
 
 ### Gerência (`manager`)
 Além do acesso de responsável técnico: administra usuários e convites, altera papéis (inclusive para repassar gerência e responsabilidade técnica, D21), desativa e reativa contas (D9), libera ou reatribui revisões paradas (D19) e consulta dados individuais e agregados. Não edita diretamente o histórico de XP; correções geram eventos auditáveis. Deve existir sempre ao menos um gerente ativo (D29).
@@ -108,7 +108,7 @@ link, entrega final do bloco) e também a entrega geral da trilha.
 - RF-20 Layout responsivo para computador e celular.
 - RF-32 Pré-requisitos entre trilhas, bloqueando a trilha até a conclusão dos pré-requisitos (D27).
 - RF-33 Definição obrigatória do nome de exibição após a criação da conta (D28).
-- RF-34 Gestão de usuários pela gerência: listar, alterar papel, desativar e reativar (D9, D21, D29).
+- RF-34 Gestão de usuários pela gerência: listar, alterar papel, desativar e reativar (D9, D21, D29). Responsáveis técnicos listam e alteram o vínculo de membros (D61).
 - RF-35 Recuperação de senha por e-mail (D8).
 - RF-37 Competências conquistadas exibidas como título de perfil: no perfil (a pessoa escolhe qual exibir), no ranking e como métrica nos painéis (D42, D53).
 - RF-38 Tabela de XP por tipo de item, mantida pela gerência (D41).

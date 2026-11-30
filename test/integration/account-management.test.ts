@@ -252,16 +252,14 @@ describe("set_user_membership (D44)", () => {
     ]);
   });
 
-  it("membro e responsavel tecnico nao alteram vinculo", async () => {
+  it("membro nao altera vinculo de outra pessoa", async () => {
     const target = await createUser("member", { membership: "trainee" });
-    for (const role of ["member", "reviewer"] as const) {
-      const actor = await createUser(role);
-      const { error } = await actor.client.rpc("set_user_membership", {
-        p_user_id: target.id,
-        p_membership: "efetivado",
-      });
-      expect(error?.message).toContain("not_authorized");
-    }
+    const actor = await createUser("member");
+    const { error } = await actor.client.rpc("set_user_membership", {
+      p_user_id: target.id,
+      p_membership: "efetivado",
+    });
+    expect(error?.message).toContain("not_authorized");
     expect((await profileOf(target.id))?.membership).toBe("trainee");
   });
 
@@ -379,5 +377,66 @@ describe("vinculo por papel (D58)", () => {
       .update({ membership: "trainee" })
       .eq("id", reviewer.id);
     expect((await profileOf(reviewer.id))?.membership).toBe("efetivado");
+  });
+});
+
+describe("responsavel tecnico na tela de Usuarios (D61)", () => {
+  it("lista as contas com e-mail; membro nao lista", async () => {
+    const reviewer = await createUser("reviewer");
+    const member = await createUser("member");
+    const { data, error } = await reviewer.client.rpc("list_users_for_admin");
+    expect(error).toBeNull();
+    expect(data?.find((u) => u.id === member.id)?.email).toBe(member.email);
+
+    const denied = await member.client.rpc("list_users_for_admin");
+    expect(denied.error?.message).toContain("not_authorized");
+  });
+
+  it("efetiva um membro trainee e o evento registra o responsavel", async () => {
+    const reviewer = await createUser("reviewer");
+    const trainee = await createUser("member", { membership: "trainee" });
+    const { error } = await reviewer.client.rpc("set_user_membership", {
+      p_user_id: trainee.id,
+      p_membership: "efetivado",
+    });
+    expect(error).toBeNull();
+    expect((await profileOf(trainee.id))?.membership).toBe("efetivado");
+    const { data: events } = await admin
+      .from("account_events")
+      .select("actor_id")
+      .eq("user_id", trainee.id)
+      .eq("event_type", "membership_changed");
+    expect(events).toEqual([{ actor_id: reviewer.id }]);
+  });
+
+  it("nao altera vinculo de outro responsavel tecnico nem de gerente", async () => {
+    const reviewer = await createUser("reviewer");
+    for (const role of ["reviewer", "manager"] as const) {
+      const target = await createUser(role);
+      const { error } = await reviewer.client.rpc("set_user_membership", {
+        p_user_id: target.id,
+        p_membership: "trainee",
+      });
+      expect(error?.message).toContain("membership_only_for_members");
+    }
+  });
+
+  it("nao altera papel nem desativa contas", async () => {
+    const reviewer = await createUser("reviewer");
+    const member = await createUser("member");
+    const role = await reviewer.client.rpc("change_user_role", {
+      p_user_id: member.id,
+      p_role: "reviewer",
+    });
+    expect(role.error?.message).toContain("not_authorized");
+    const status = await reviewer.client.rpc("set_user_disabled", {
+      p_user_id: member.id,
+      p_disabled: true,
+    });
+    expect(status.error?.message).toContain("not_authorized");
+    expect(await profileOf(member.id)).toMatchObject({
+      role: "member",
+      disabled_at: null,
+    });
   });
 });

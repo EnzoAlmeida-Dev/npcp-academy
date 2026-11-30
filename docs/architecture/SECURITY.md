@@ -41,11 +41,13 @@ Proteger contra:
 | Corrigir XP e competência de outras pessoas (D12, D16) | | ✓ | ✓ |
 | Liberar/reatribuir submissão assumida por outro revisor (D19) | | | ✓ |
 | Criar e revogar convites (D5) | | | ✓ |
-| Alterar papel, vínculo de membros (efetivação), desativar e reativar contas de outras pessoas (D9, D21, D44, D58) | | | ✓ |
+| Alterar o vínculo de membros (efetivação) (D44, D58, D61) | | ✓ | ✓ |
+| Alterar papel, desativar e reativar contas de outras pessoas (D9, D21) | | | ✓ |
 | Ocultar perfis do ranking (D35) | | | ✓ |
 | Criar e gerenciar eventos de trilha e designar membros (D49) | | ✓ | ✓ |
 | Ver métricas de acompanhamento dos membros e taxas de conclusão por evento (D48, RB-09) | | ✓ | ✓ |
-| Consultar e-mail, histórico de conta e demais dados individuais de outros membros | | | ✓ |
+| Listar contas com e-mail, papel, vínculo e situação (D61) | | ✓ | ✓ |
+| Consultar o histórico de conta (`account_events`) e demais dados individuais de outros membros | | | ✓ |
 
 Restrições que valem para todos os papéis:
 - Ninguém revisa a própria entrega nem corrige o próprio XP ou competência.

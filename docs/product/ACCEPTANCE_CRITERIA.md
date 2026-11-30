@@ -66,7 +66,7 @@ Cada critério deve ser validado por teste automatizado, teste manual documentad
 - AC-61: O primeiro acesso exige aceite da versão vigente dos termos e do aviso de privacidade, registrado com versão e data; uma nova versão exige novo aceite; ninguém registra aceite em nome de outra pessoa (D34).
 - AC-65: Todo bloco é criado com a sua competência (nome obrigatório); a competência pode ser editada depois, inclusive com o bloco publicado; membro não altera competência (D53).
 - AC-66: Trilha, bloco, módulo ou item publicado só pode ser arquivado; apenas rascunho pode ser apagado; membro não arquiva nem apaga conteúdo (D54).
-- AC-58: Apenas a gerência altera o vínculo de uma conta de membro; a efetivação fica registrada e preserva progresso, XP e títulos (D44, D58).
+- AC-58: Apenas a gerência e os responsáveis técnicos alteram o vínculo de uma conta de membro (D61); responsável técnico não altera papel, não desativa nem reativa contas; a efetivação fica registrada e preserva progresso, XP e títulos (D44, D58).
 - AC-67: Responsável técnico e gerência são sempre efetivados: o convite para esses papéis é gravado e consumido como efetivado, a promoção de um trainee o efetiva e fica registrada, a tela de Usuários não oferece o vínculo deles e o banco recusa defini-lo como trainee (D58).
 - AC-68: Evento de acompanhamento: não altera o acesso à trilha; aceita designar qualquer pessoa com acesso; recusa a mesma pessoa em dois eventos simultâneos da mesma trilha; só pode ser apagado antes do início e depois é encerrado; o painel mostra a taxa geral entre quem iniciou e separa quem está em evento de quem faz por conta própria (D59, D60).
 - AC-55: Concluir um bloco concede o título do bloco uma única vez; repetir a requisição não duplica o título (D42).

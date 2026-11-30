@@ -13,7 +13,7 @@ Documento vivo: atualizar ao concluir cada etapa. Serve para retomar o trabalho 
 | Supabase | Projeto em nuvem `npcp-academy` (ref `vzkhvbygaodtrmhsputz`), região São Paulo |
 | E-mail de Auth | SMTP Resend configurado; confirmação de e-mail ativa; redirects na allowlist |
 | Primeiro gerente | Criado via `seed:manager` |
-| Migrações | 10 no repositório, todas aplicadas e conferidas na nuvem. As três últimas foram aplicadas pelo SQL Editor e registradas em `schema_migrations`, porque a rede local bloqueia a porta do Postgres (`db push` trava) |
+| Migrações | 11 no repositório; 10 aplicadas e conferidas na nuvem e a `20261129130000` (D61) pendente. As três últimas foram aplicadas pelo SQL Editor e registradas em `schema_migrations`, porque a rede local bloqueia a porta do Postgres (`db push` trava) |
 
 ## O que está implementado
 
@@ -30,7 +30,7 @@ Documento vivo: atualizar ao concluir cada etapa. Serve para retomar o trabalho 
 | `/profile` | Meu perfil: editar nome, ver e-mail e papel, alterar senha |
 | `/dashboard` | Boas-vindas e papel (conteúdo provisório) |
 | `/admin/invitations` | Gerência cria (link copiável) e revoga convites |
-| `/admin/users` | Gerência lista usuários, altera papel e vínculo (efetivação), desativa e reativa contas (com confirmação) |
+| `/admin/users` | Gerência lista usuários, altera papel e vínculo (efetivação), desativa e reativa contas (com confirmação). Responsáveis técnicos listam e alteram só o vínculo de membros (D61) |
 | `/content` | Responsável técnico e gerência: lista e ordem das trilhas; criar trilha (`/content/new`) |
 | `/content/paths/[id]` | Dados e vínculos da trilha, status, blocos, entrega geral e pré-requisitos |
 | `/content/blocks/[id]` | Bloco e competência; sequência de módulos e entregas |
@@ -58,6 +58,7 @@ Ver seção "Implementado" de `docs/architecture/DATA_MODEL.md`.
 | `20261119120000_membership` | Vínculo trainee/efetivado em perfis e convites, `set_user_membership`, consumo de convite e lista de usuários com vínculo |
 | `20261127120000_content` | Trilhas, pré-requisitos, blocos (com competência), módulos de vídeos, itens, regra de acesso, catálogo e RLS |
 | `20261129120000_membership_member_only` | Responsável técnico e gerência sempre efetivados: correção dos dados, gatilho e CHECK; `change_user_role` e `set_user_membership` ajustadas (D58) |
+| `20261129130000_reviewer_memberships` | Responsáveis técnicos listam usuários e alteram o vínculo de membros (D61) |
 
 ### UI
 Design system (base neutra, cor com função, progresso em chevrons, superfícies em camadas, ícones Lucide, estados de página, diálogo de confirmação). Ver `docs/design/DESIGN_SYSTEM.md`. O dashboard mostra só dados reais: primeiros passos para todos e, para a gerência, contas por status e papel e convites em aberto.
@@ -68,11 +69,11 @@ Revisão de UI/UX em 2026-11-03: foco visível em superfícies escuras, bordas d
 | Tipo | Conteúdo | Como rodar |
 |---|---|---|
 | Unitários/componente (Vitest) | 108 testes: cobertura do esqueleto de carregamento, conteúdo (validação dos formulários, mensagens de erro, ordenação), identidade visual (manifest e arquivos da marca), papéis, token, navegação, contraste dos tokens, datas, componentes interativos, progresso em chevrons, resumo do dashboard, validação de nome e senha, mensagens de erro, redirecionamento seguro | `npm test` |
-| Integração (Vitest + Supabase local) | 67 testes, incluindo vínculo por papel (D58), conteúdo (permissões por papel, autoria pela sessão, edição, status, exclusão só de rascunho, módulos de vídeos, regras dos itens, ciclos de pré-requisito, acesso por vínculo e pré-requisito, competência do bloco): alteração de papel (permitido/negado, próprio papel, conta não ativada, **concorrência entre dois gerentes**), desativação com sessão válida, reativação, histórico de eventos, nome de exibição, perfil alheio, RLS e consumo de convites (válido, reuso, e-mail divergente, expirado, em nome de outro) | `npm run test:integration` |
+| Integração (Vitest + Supabase local) | 71 testes, incluindo responsável técnico na tela de Usuários (D61), vínculo por papel (D58), conteúdo (permissões por papel, autoria pela sessão, edição, status, exclusão só de rascunho, módulos de vídeos, regras dos itens, ciclos de pré-requisito, acesso por vínculo e pré-requisito, competência do bloco): alteração de papel (permitido/negado, próprio papel, conta não ativada, **concorrência entre dois gerentes**), desativação com sessão válida, reativação, histórico de eventos, nome de exibição, perfil alheio, RLS e consumo de convites (válido, reuso, e-mail divergente, expirado, em nome de outro) | `npm run test:integration` |
 | Manual — e-mail | 9 verificações do convite com Mailpit | `node --env-file-if-exists=.env.development.local scripts/e2e-invite-email.mjs` |
 | CI | Os dois primeiros, mais lint, typecheck e build, a cada push/PR | `.github/workflows/ci.yml` |
 
-Última execução (2026-11-29, local): lint OK; typecheck OK; `npm test` 108/108; `npm run test:integration` 67/67; `npm run build` OK. Conteúdo e vínculo conferidos no navegador pelo responsável do produto antes do push; esqueleto conferido em Chrome com build de produção local. CI do GitHub verde no push `b12b57e` (2026-11-29): lint, tipos, testes, build e integração. Telas autenticadas conferidas em Chrome real contra o Supabase local no redesign (2026-11-05), em desktop e celular. **Não executado:** recuperação de senha com e-mail real em produção.
+Última execução (2026-11-29, local): lint OK; typecheck OK; `npm test` 108/108; `npm run test:integration` 71/71; `npm run build` OK. Conteúdo e vínculo conferidos no navegador pelo responsável do produto antes do push; esqueleto conferido em Chrome com build de produção local. CI do GitHub verde no push `b12b57e` (2026-11-29): lint, tipos, testes, build e integração. Telas autenticadas conferidas em Chrome real contra o Supabase local no redesign (2026-11-05), em desktop e celular. **Não executado:** recuperação de senha com e-mail real em produção.
 
 ### Cobertura de critérios de aceitação
 | AC | Estado |
@@ -139,3 +140,4 @@ Revisão de UI/UX em 2026-11-03: foco visível em superfícies escuras, bordas d
 | 2026-11-27 | Fase 3b: esquema de conteúdo (trilhas, blocos com competência, módulos de vídeos, itens, pré-requisitos); D52–D55 |
 | 2026-11-29 | Fase 3c: CRUD de conteúdo em `/content`; D56, D57; em produção |
 | 2026-11-29 | D58: só o papel membro tem vínculo a escolher; responsável técnico e gerência sempre efetivados; em produção, CI verde |
+| 2026-11-29 | D59, D60 (eventos de acompanhamento); D61: responsáveis técnicos na tela de Usuários (local) |

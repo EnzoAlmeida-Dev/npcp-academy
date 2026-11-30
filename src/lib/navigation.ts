@@ -73,7 +73,7 @@ export const NAV_ITEMS: NavItem[] = [
     description: "Contas, papéis e status.",
     href: "/admin/users",
     section: "admin",
-    requiredRole: "manager",
+    requiredRole: "reviewer",
     status: "available",
   },
 ];

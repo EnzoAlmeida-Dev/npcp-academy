@@ -127,12 +127,15 @@ const changeMembershipSchema = z.object({
   membership: z.enum(["trainee", "efetivado"]),
 });
 
-/** Efetivacao e demais mudancas de vinculo (D44). Somente gerencia. */
+/**
+ * Efetivacao e demais mudancas de vinculo (D44). Gerencia e responsaveis
+ * tecnicos, so para contas com papel member (D58, D61); o banco confere.
+ */
 export async function changeUserMembershipAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  if (!(await requireRole("manager"))) {
+  if (!(await requireRole("reviewer"))) {
     return { error: accountErrorMessage("not_authorized") };
   }
 

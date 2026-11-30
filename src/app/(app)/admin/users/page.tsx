@@ -9,7 +9,7 @@ import { UserActions } from "@/features/accounts/user-actions";
 import { listUsersForAdmin, type AdminUser } from "@/features/profiles/queries";
 import { requireRole } from "@/lib/auth/authorize";
 import { MEMBERSHIP_LABELS } from "@/lib/auth/membership";
-import { ROLE_LABELS } from "@/lib/auth/roles";
+import { hasRoleAtLeast, ROLE_LABELS } from "@/lib/auth/roles";
 import { formatDate } from "@/lib/format";
 
 function statusOf(user: AdminUser): { label: string; tone: BadgeTone } {
@@ -25,8 +25,9 @@ function statusOf(user: AdminUser): { label: string; tone: BadgeTone } {
 export const metadata: Metadata = { title: "Usuários" };
 
 export default async function AdminUsersPage() {
-  const manager = await requireRole("manager");
-  if (!manager) {
+  // Responsaveis tecnicos veem a lista e alteram vinculos de membros (D61).
+  const viewer = await requireRole("reviewer");
+  if (!viewer) {
     return (
       <p role="alert" className="text-sm text-danger">
         Sem permissão para acessar esta página.
@@ -35,12 +36,17 @@ export default async function AdminUsersPage() {
   }
 
   const users = await listUsersForAdmin();
+  const canManageAccounts = hasRoleAtLeast(viewer.role, "manager");
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Usuários"
-        description="Contas, papéis, vínculos e status. Mudanças de papel, vínculo e status ficam registradas."
+        description={
+          canManageAccounts
+            ? "Contas, papéis, vínculos e status. Mudanças de papel, vínculo e status ficam registradas."
+            : "Contas, papéis, vínculos e status. Você pode alterar o vínculo de membros, e a mudança fica registrada. Papel e status são definidos pela gerência."
+        }
       />
 
       {users.length === 0 ? (
@@ -53,7 +59,7 @@ export default async function AdminUsersPage() {
           <ul className="divide-y divide-border">
             {users.map((user) => {
               const status = statusOf(user);
-              const isSelf = user.id === manager.id;
+              const isSelf = user.id === viewer.id;
               const name = user.display_name ?? user.email ?? "Usuário";
               return (
                 <li
@@ -86,7 +92,8 @@ export default async function AdminUsersPage() {
                     </div>
                     {isSelf || !user.activated_at ? (
                       <span className="text-ui text-muted">
-                        {ROLE_LABELS[user.role]}, {MEMBERSHIP_LABELS[user.membership].toLowerCase()}
+                        {ROLE_LABELS[user.role]},{" "}
+                        {MEMBERSHIP_LABELS[user.membership].toLowerCase()}
                       </span>
                     ) : (
                       <UserActions
@@ -95,6 +102,7 @@ export default async function AdminUsersPage() {
                         role={user.role}
                         membership={user.membership}
                         disabled={user.disabled_at !== null}
+                        canManageAccounts={canManageAccounts}
                       />
                     )}
                   </div>

@@ -152,8 +152,8 @@ já que o aceite é condição para usar a plataforma e o consentimento precisa 
 |---|---|
 | Você | Todos os seus dados |
 | Outros membros | Nome de exibição, título escolhido, nível e XP (no ranking). Nunca seu e-mail |
-| Responsáveis técnicos | Suas entregas, para revisar, suas métricas de acompanhamento (nível, títulos, atividades entregues e andamento nas trilhas) e os eventos de trilha para os quais você foi designado |
-| Gerência | Tudo o que os responsáveis técnicos veem, mais o e-mail e o histórico de mudanças da sua conta |
+| Responsáveis técnicos | Seu e-mail, papel, vínculo e a situação da conta (na lista de usuários); suas entregas, para revisar, suas métricas de acompanhamento (nível, títulos, atividades entregues e andamento nas trilhas) e os eventos de trilha para os quais você foi designado |
+| Gerência | Tudo o que os responsáveis técnicos veem, mais o histórico de mudanças da sua conta |
 
 ### 6. Com quem compartilhamos (operadores)
 Usamos prestadores para operar a plataforma. Eles tratam os dados em nosso nome:

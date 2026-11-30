@@ -20,7 +20,7 @@ Referências `Dnn` apontam para `DECISIONS.md`. A navegação apenas reflete as 
 | Perfil, XP e ranking | a definir | member | Planejada (Fase 6) |
 | Fila de revisão | `/reviews` | reviewer | Planejada (Fase 5) |
 | Convites | `/admin/invitations` | manager | Implementada |
-| Usuários | `/admin/users` | manager | Implementada (papel, vínculo, desativar, reativar) |
+| Usuários | `/admin/users` | reviewer | Implementada (gerência: papel, vínculo, desativar, reativar; responsável técnico: só vínculo de membros, D61) |
 | Painel gerencial | a definir | manager | Planejada (Fase 7) |
 
 ## Fluxo A: primeiro acesso
@@ -82,7 +82,7 @@ geral da trilha (D40).
 4. Decide se ajusta conteúdo, critérios, carga de revisão ou o apoio e o plano de ação de cada membro.
 
 ## Fluxo G: gestão de usuários e repasse de papéis
-1. Gerência abre a lista de usuários.
+1. Gerência abre a lista de usuários. Responsáveis técnicos também a abrem, mas só alteram o vínculo de membros (passo 4, D61).
 2. Altera o papel de um usuário (por exemplo, para repassar gerência ou responsabilidade técnica à próxima leva, D21).
 3. Desativa a conta de quem deixou o núcleo ou reativa uma conta desativada (D9).
 4. Efetiva um trainee, alterando o vínculo para efetivado: ele passa a acessar todas as trilhas, com progresso, XP e títulos mantidos (D44). Promover um trainee a responsável técnico ou gerência também o efetiva; o vínculo só é alterável em contas de membro (D58).
