@@ -3,7 +3,7 @@
 Documento vivo: atualizar ao concluir cada etapa. Serve para retomar o trabalho sem depender do histórico de conversa com o agente. Não contém segredos.
 
 - **Atualizado em:** 2026-11-29.
-- **Em andamento:** Fase 3 (conteúdo e trilhas). 3a (vínculo) em produção. 3b (esquema de conteúdo) com a migração `20261127120000_content` aplicada na nuvem pelo SQL Editor e registrada em `schema_migrations` (conferido em 2026-11-29). 3c (CRUD em `/content`) concluída localmente, em commits locais ainda não enviados à `main`; o push fica para o fim da 3c, depois da conferência no navegador. D58 (só membro tem vínculo; demais papéis sempre efetivados) implementada localmente; migração `20261129120000_membership_member_only` **ainda não aplicada na nuvem** e necessária antes do push. Próxima: 3d (eventos e prazos).
+- **Em andamento:** Fase 3 (conteúdo e trilhas). 3a (vínculo), 3b (esquema de conteúdo, migração `20261127120000_content` conferida na nuvem em 2026-11-29), 3c (CRUD em `/content`), D58 (só membro tem vínculo; demais papéis sempre efetivados) e a correção do esqueleto de carregamento enviadas à `main` em 2026-11-29. A aplicação da migração `20261129120000_membership_member_only` na nuvem **não foi conferida por consulta**; o responsável pelo produto autorizou o push. Próxima: 3d (eventos e prazos).
 - **Fases concluídas:** 1 (fundação), 2 (identidade e convites) e 2b (contas e qualidade, em produção). Ver `IMPLEMENTATION_PLAN.md`.
 
 ## Ambientes
@@ -13,7 +13,7 @@ Documento vivo: atualizar ao concluir cada etapa. Serve para retomar o trabalho 
 | Supabase | Projeto em nuvem `npcp-academy` (ref `vzkhvbygaodtrmhsputz`), região São Paulo |
 | E-mail de Auth | SMTP Resend configurado; confirmação de e-mail ativa; redirects na allowlist |
 | Primeiro gerente | Criado via `seed:manager` |
-| Migrações | 10 no repositório; 9 aplicadas na nuvem e a `20261129120000` pendente. As duas últimas aplicadas foram pelo SQL Editor e registrada em `schema_migrations`, porque a rede local bloqueia a porta do Postgres (`db push` trava) |
+| Migrações | 10 no repositório; 9 conferidas na nuvem e a `20261129120000` a conferir. As duas últimas aplicadas foram pelo SQL Editor e registrada em `schema_migrations`, porque a rede local bloqueia a porta do Postgres (`db push` trava) |
 
 ## O que está implementado
 
