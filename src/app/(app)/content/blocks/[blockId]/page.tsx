@@ -12,6 +12,7 @@ import { SectionTitle } from "@/components/ui/section-title";
 import { AddPanel } from "@/features/content/add-panel";
 import { BlockForm } from "@/features/content/block-form";
 import { Breadcrumbs } from "@/features/content/breadcrumbs";
+import { DraftNotice } from "@/features/content/draft-notice";
 import { ItemForm } from "@/features/content/item-form";
 import {
   ITEM_TYPE_LABELS,
@@ -20,7 +21,7 @@ import {
 } from "@/features/content/labels";
 import { ModuleForm } from "@/features/content/module-form";
 import { MoveButtons } from "@/features/content/move-buttons";
-import { getBlockForEditor } from "@/features/content/queries";
+import { getBlockForEditor, listDraftsUnder } from "@/features/content/queries";
 import { StatusControls } from "@/features/content/status-controls";
 import { requireRole } from "@/lib/auth/authorize";
 
@@ -43,7 +44,10 @@ export default async function EditBlockPage({
   if (!z.uuid().safeParse(blockId).success) {
     notFound();
   }
-  const data = await getBlockForEditor(blockId);
+  const [data, drafts] = await Promise.all([
+    getBlockForEditor(blockId),
+    listDraftsUnder("block", blockId),
+  ]);
   if (!data) {
     notFound();
   }
@@ -54,11 +58,17 @@ export default async function EditBlockPage({
       <Breadcrumbs
         items={[
           { label: "Conteúdo", href: "/content" },
-          { label: path?.title ?? "Trilha", href: `/content/paths/${block.learning_path_id}` },
+          {
+            label: path?.title ?? "Trilha",
+            href: `/content/paths/${block.learning_path_id}`,
+          },
           { label: block.title },
         ]}
       />
-      <PageHeader title={block.title} description={`Competência: ${block.competency_title}`}>
+      <PageHeader
+        title={block.title}
+        description={`Competência: ${block.competency_title}`}
+      >
         <div className="flex flex-wrap items-center gap-3">
           <Badge tone={STATUS_TONES[block.status]}>
             {STATUS_LABELS[block.status]}
@@ -68,9 +78,12 @@ export default async function EditBlockPage({
             id={block.id}
             name={block.title}
             status={block.status}
+            drafts={drafts}
           />
         </div>
       </PageHeader>
+
+      <DraftNotice drafts={drafts} status={block.status} noun="deste bloco" />
 
       <section aria-labelledby="block-sequence" className="flex flex-col gap-3">
         <div>
@@ -103,7 +116,10 @@ export default async function EditBlockPage({
                     className="flex flex-col gap-2 px-4 py-3.5 transition-colors duration-150 hover:bg-sheet sm:flex-row sm:items-center sm:justify-between sm:gap-6"
                   >
                     <div className="flex min-w-0 items-start gap-3">
-                      <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted" />
+                      <Icon
+                        aria-hidden="true"
+                        className="mt-0.5 size-4 shrink-0 text-muted"
+                      />
                       <div className="min-w-0">
                         <Link
                           href={href}
@@ -141,7 +157,9 @@ export default async function EditBlockPage({
       </section>
 
       <section aria-labelledby="block-data" className="flex flex-col gap-3">
-        <SectionTitle id="block-data">Dados do bloco e competência</SectionTitle>
+        <SectionTitle id="block-data">
+          Dados do bloco e competência
+        </SectionTitle>
         <Card className="max-w-2xl">
           <BlockForm block={block} />
         </Card>

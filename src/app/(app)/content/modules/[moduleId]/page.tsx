@@ -10,11 +10,15 @@ import { PageHeader } from "@/components/ui/page-header";
 import { SectionTitle } from "@/components/ui/section-title";
 import { AddPanel } from "@/features/content/add-panel";
 import { Breadcrumbs } from "@/features/content/breadcrumbs";
+import { DraftNotice } from "@/features/content/draft-notice";
 import { ItemForm } from "@/features/content/item-form";
 import { STATUS_LABELS, STATUS_TONES } from "@/features/content/labels";
 import { ModuleForm } from "@/features/content/module-form";
 import { MoveButtons } from "@/features/content/move-buttons";
-import { getModuleForEditor } from "@/features/content/queries";
+import {
+  getModuleForEditor,
+  listDraftsUnder,
+} from "@/features/content/queries";
 import { StatusControls } from "@/features/content/status-controls";
 import { requireRole } from "@/lib/auth/authorize";
 
@@ -37,7 +41,10 @@ export default async function EditModulePage({
   if (!z.uuid().safeParse(moduleId).success) {
     notFound();
   }
-  const data = await getModuleForEditor(moduleId);
+  const [data, drafts] = await Promise.all([
+    getModuleForEditor(moduleId),
+    listDraftsUnder("module", moduleId),
+  ]);
   if (!data) {
     notFound();
   }
@@ -49,22 +56,32 @@ export default async function EditModulePage({
       <Breadcrumbs
         items={[
           { label: "Conteúdo", href: "/content" },
-          ...(path ? [{ label: path.title, href: `/content/paths/${path.id}` }] : []),
-          { label: block?.title ?? "Bloco", href: `/content/blocks/${mod.block_id}` },
+          ...(path
+            ? [{ label: path.title, href: `/content/paths/${path.id}` }]
+            : []),
+          {
+            label: block?.title ?? "Bloco",
+            href: `/content/blocks/${mod.block_id}`,
+          },
           { label: mod.title },
         ]}
       />
       <PageHeader title={mod.title} description="Módulo de vídeos">
         <div className="flex flex-wrap items-center gap-3">
-          <Badge tone={STATUS_TONES[mod.status]}>{STATUS_LABELS[mod.status]}</Badge>
+          <Badge tone={STATUS_TONES[mod.status]}>
+            {STATUS_LABELS[mod.status]}
+          </Badge>
           <StatusControls
             kind="module"
             id={mod.id}
             name={mod.title}
             status={mod.status}
+            drafts={drafts}
           />
         </div>
       </PageHeader>
+
+      <DraftNotice drafts={drafts} status={mod.status} noun="deste módulo" />
 
       <section aria-labelledby="module-videos" className="flex flex-col gap-3">
         <SectionTitle id="module-videos">Vídeos</SectionTitle>

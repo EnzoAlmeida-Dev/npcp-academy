@@ -11,6 +11,7 @@ import { SectionTitle } from "@/components/ui/section-title";
 import { AddPanel } from "@/features/content/add-panel";
 import { BlockForm } from "@/features/content/block-form";
 import { Breadcrumbs } from "@/features/content/breadcrumbs";
+import { DraftNotice } from "@/features/content/draft-notice";
 import { ItemForm } from "@/features/content/item-form";
 import { STATUS_LABELS, STATUS_TONES } from "@/features/content/labels";
 import { MoveButtons } from "@/features/content/move-buttons";
@@ -18,6 +19,7 @@ import { PathForm } from "@/features/content/path-form";
 import { PrerequisitesEditor } from "@/features/content/prerequisites-editor";
 import {
   getPathForEditor,
+  listDraftsUnder,
   listPathsForEditor,
 } from "@/features/content/queries";
 import { StatusControls } from "@/features/content/status-controls";
@@ -51,10 +53,11 @@ export default async function EditPathPage({
   if (!z.uuid().safeParse(pathId).success) {
     notFound();
   }
-  const [data, allPaths, events] = await Promise.all([
+  const [data, allPaths, events, drafts] = await Promise.all([
     getPathForEditor(pathId),
     listPathsForEditor(),
     listEventsForPath(pathId),
+    listDraftsUnder("path", pathId),
   ]);
   if (!data) {
     notFound();
@@ -85,9 +88,12 @@ export default async function EditPathPage({
             id={path.id}
             name={path.title}
             status={path.status}
+            drafts={drafts}
           />
         </div>
       </PageHeader>
+
+      <DraftNotice drafts={drafts} status={path.status} noun="desta trilha" />
 
       <section aria-labelledby="path-data" className="flex flex-col gap-3">
         <SectionTitle id="path-data">Dados da trilha</SectionTitle>

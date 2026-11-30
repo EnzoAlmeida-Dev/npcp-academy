@@ -695,6 +695,15 @@ export type Database = {
           role: Database["public"]["Enums"]["user_role"]
         }[]
       }
+      content_drafts_under: {
+        Args: { p_id: string; p_kind: string }
+        Returns: {
+          id: string
+          item_type: Database["public"]["Enums"]["item_type"]
+          kind: string
+          title: string
+        }[]
+      }
       current_membership: {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["membership"]
@@ -803,6 +812,10 @@ export type Database = {
         }[]
       }
       other_active_managers: { Args: { p_user_id: string }; Returns: number }
+      publish_content: {
+        Args: { p_id: string; p_kind: string }
+        Returns: number
+      }
       revoke_invitation: { Args: { p_invitation_id: string }; Returns: boolean }
       role_rank: {
         Args: { p_role: Database["public"]["Enums"]["user_role"] }

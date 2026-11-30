@@ -581,7 +581,11 @@ const statusSchema = z.object({
   status: z.enum(["published", "archived"]),
 });
 
-/** Publicar, arquivar e republicar. Publicado nunca volta a rascunho (D54). */
+/**
+ * Publicar, arquivar e republicar. Publicado nunca volta a rascunho (D54).
+ * Publicar um nivel publica junto os rascunhos de dentro, numa transacao no
+ * banco (D63); o mesmo caminho atende "Publicar tudo".
+ */
 export async function setContentStatusAction(
   _prev: ContentFormState,
   formData: FormData,
@@ -599,6 +603,18 @@ export async function setContentStatusAction(
   }
 
   const supabase = await createClient();
+  if (parsed.data.status === "published") {
+    const { error } = await supabase.rpc("publish_content", {
+      p_kind: parsed.data.kind,
+      p_id: parsed.data.id,
+    });
+    if (error) {
+      return { error: contentErrorMessage(error) };
+    }
+    refresh();
+    return { success: true };
+  }
+
   const { data, error } = await supabase
     .from(TABLES[parsed.data.kind])
     .update({ status: parsed.data.status })
@@ -650,7 +666,12 @@ async function parentHref(
         .select("status, block_id")
         .eq("id", id)
         .maybeSingle();
-      return data && { status: data.status, href: `/content/blocks/${data.block_id}` };
+      return (
+        data && {
+          status: data.status,
+          href: `/content/blocks/${data.block_id}`,
+        }
+      );
     }
     case "item": {
       const { data } = await supabase

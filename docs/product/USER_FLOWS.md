@@ -73,7 +73,8 @@ geral da trilha (D40).
    pessoas e define prazos opcionais por bloco (D31, D49, D50, D59, D60). O evento não limita
    quem faz a trilha; antes do início pode ser apagado e, depois, encerrado ou reaberto.
 4. Salva como rascunho e confere a estrutura na própria área de conteúdo (D57).
-5. Publica.
+5. Publica. Publicar um nível publica junto os rascunhos de dentro, depois de conferir a
+   lista na confirmação; em nível já publicado, usa **Publicar tudo** (D63).
 6. O conteúdo fica disponível a membros sem alterar o histórico de atividades já realizadas (D26).
 
 ## Fluxo F: acompanhamento (gerência e responsáveis técnicos)

@@ -4,7 +4,8 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 
 import { Button } from "./button";
 
-const FOCUSABLE = "button:not([disabled]), [href], input, select, textarea";
+const FOCUSABLE =
+  "button:not([disabled]), [href], input, select, textarea, [tabindex='0']";
 
 /**
  * Dialogo modal de confirmacao. Fecha com Esc ou clique no fundo, mantem o
@@ -15,12 +16,15 @@ export function ConfirmDialog({
   title,
   description,
   onClose,
+  details,
   children,
 }: {
   open: boolean;
   title: string;
   description?: string;
   onClose: () => void;
+  /** Conteudo extra entre a descricao e os botoes. */
+  details?: ReactNode;
   /** Acoes (botao de confirmar). O botao "Cancelar" ja e incluido. */
   children: ReactNode;
 }) {
@@ -49,9 +53,7 @@ export function ConfirmDialog({
       if (event.key !== "Tab" || !panel) {
         return;
       }
-      const items = Array.from(
-        panel.querySelectorAll<HTMLElement>(FOCUSABLE),
-      );
+      const items = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE));
       if (items.length === 0) {
         return;
       }
@@ -105,6 +107,7 @@ export function ConfirmDialog({
             {description}
           </p>
         ) : null}
+        {details}
         <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button
             type="button"

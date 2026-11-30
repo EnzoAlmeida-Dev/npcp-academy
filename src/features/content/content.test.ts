@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { draftTypeLabel, summarizeDrafts, type Draft } from "./drafts";
 import { contentErrorMessage, fieldErrorMessage } from "./errors";
 import { computeMove, nextSortOrder, sortSequence } from "./reorder";
 import {
@@ -13,7 +14,9 @@ import {
 
 describe("slugify", () => {
   it("remove acentos, espaços e símbolos", () => {
-    expect(slugify("  Git & GitHub: Introdução  ")).toBe("git-github-introducao");
+    expect(slugify("  Git & GitHub: Introdução  ")).toBe(
+      "git-github-introducao",
+    );
   });
 
   it("limita a 80 caracteres sem terminar em hífen", () => {
@@ -63,11 +66,12 @@ describe("pathSchema", () => {
 describe("blockSchema", () => {
   it("exige a competência com 2 a 60 caracteres", () => {
     const base = { title: "Git", description: "", competency_description: "" };
-    expect(blockSchema.safeParse({ ...base, competency_title: " " }).success).toBe(
-      false,
-    );
     expect(
-      blockSchema.safeParse({ ...base, competency_title: "x".repeat(61) }).success,
+      blockSchema.safeParse({ ...base, competency_title: " " }).success,
+    ).toBe(false);
+    expect(
+      blockSchema.safeParse({ ...base, competency_title: "x".repeat(61) })
+        .success,
     ).toBe(false);
     expect(
       blockSchema.parse({ ...base, competency_title: "  Fundamentos de Git " })
@@ -80,9 +84,9 @@ describe("itens", () => {
   it("vídeo exige link http(s)", () => {
     const base = { title: "Aula 1", instructions: "" };
     expect(videoSchema.safeParse({ ...base, url: "" }).success).toBe(false);
-    expect(videoSchema.safeParse({ ...base, url: "javascript:alert(1)" }).success).toBe(
-      false,
-    );
+    expect(
+      videoSchema.safeParse({ ...base, url: "javascript:alert(1)" }).success,
+    ).toBe(false);
     expect(
       videoSchema.safeParse({ ...base, url: "https://youtu.be/abc" }).success,
     ).toBe(true);
@@ -90,10 +94,13 @@ describe("itens", () => {
 
   it("entrega exige critério e aceita link vazio", () => {
     const base = { title: "Questão", instructions: "Explique", url: "" };
-    expect(deliverySchema.safeParse({ ...base, approval_criteria: "" }).success).toBe(
-      false,
-    );
-    const parsed = deliverySchema.parse({ ...base, approval_criteria: "Clareza" });
+    expect(
+      deliverySchema.safeParse({ ...base, approval_criteria: "" }).success,
+    ).toBe(false);
+    const parsed = deliverySchema.parse({
+      ...base,
+      approval_criteria: "Clareza",
+    });
     expect(parsed.url).toBeNull();
   });
 
@@ -118,10 +125,12 @@ describe("contentErrorMessage", () => {
           'duplicate key value violates unique constraint "learning_paths_slug_key"',
       }),
     ).toMatch(/endereço/);
-    expect(contentErrorMessage({ message: "prerequisite_cycle" })).toMatch(/ciclo/);
-    expect(contentErrorMessage({ message: 'violates "items_one_block_final"' })).toMatch(
-      /entrega final/,
+    expect(contentErrorMessage({ message: "prerequisite_cycle" })).toMatch(
+      /ciclo/,
     );
+    expect(
+      contentErrorMessage({ message: 'violates "items_one_block_final"' }),
+    ).toMatch(/entrega final/);
   });
 
   it("traduz CHECK do banco para a mensagem do campo", () => {
@@ -135,7 +144,10 @@ describe("contentErrorMessage", () => {
 
   it("trata RLS como falta de permissão e o resto como genérico", () => {
     expect(
-      contentErrorMessage({ code: "42501", message: "new row violates row-level security" }),
+      contentErrorMessage({
+        code: "42501",
+        message: "new row violates row-level security",
+      }),
     ).toMatch(/permissão/);
     expect(contentErrorMessage({ message: "algo inesperado" })).toBe(
       "Não foi possível concluir a ação.",
@@ -192,5 +204,39 @@ describe("ordenação", () => {
   it("próxima posição fica depois da maior", () => {
     expect(nextSortOrder([])).toBe(10);
     expect(nextSortOrder(entries)).toBe(40);
+  });
+});
+
+describe("rascunhos de um nivel (D63)", () => {
+  const draft = (
+    kind: string,
+    item_type: Draft["item_type"] = null,
+  ): Draft => ({
+    kind,
+    id: crypto.randomUUID(),
+    title: "x",
+    item_type,
+  });
+
+  it("resume por tipo, com singular e plural", () => {
+    expect(summarizeDrafts([])).toBe("");
+    expect(summarizeDrafts([draft("item", "video")])).toBe("1 vídeo");
+    expect(
+      summarizeDrafts([
+        draft("block"),
+        draft("module"),
+        draft("module"),
+        draft("item", "video"),
+        draft("item", "open_question"),
+        draft("item", "path_final"),
+      ]),
+    ).toBe("1 bloco, 2 módulos, 1 vídeo e 2 entregas");
+  });
+
+  it("rotula cada linha da confirmação", () => {
+    expect(draftTypeLabel(draft("module"))).toBe("Módulo");
+    expect(draftTypeLabel(draft("item", "link_submission"))).toBe(
+      "Entrega por link",
+    );
   });
 });

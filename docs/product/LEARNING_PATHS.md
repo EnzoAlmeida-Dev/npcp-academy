@@ -122,7 +122,9 @@ Responsáveis técnicos e gerência têm um CRUD completo de trilhas, sem esquel
   aprovação);
 - definir a entrega geral da trilha e os pré-requisitos entre trilhas;
 - criar **eventos** da trilha, com período, membros designados e prazos (seções 3.1 e 3.2);
-- rascunho e publicação: membros só veem conteúdo publicado;
+- rascunho e publicação: membros só veem conteúdo publicado. Publicar uma trilha, um bloco
+  ou um módulo publica junto os rascunhos de dentro, com a lista na confirmação; **Publicar
+  tudo** faz o mesmo em um nível já publicado. Arquivados não são tocados (D63);
 - arquivar o que foi publicado; apagar só rascunho (D54);
 - editar não apaga progresso, entregas, XP ou títulos já conquistados (D26).
 

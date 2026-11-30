@@ -3,6 +3,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
 
+import type { Draft } from "./drafts";
 import { sortSequence } from "./reorder";
 
 type Tables = Database["public"]["Tables"];
@@ -101,7 +102,10 @@ export async function getBlockForEditor(blockId: string) {
   const videoCount = new Map<string, number>();
   for (const video of videos.data ?? []) {
     if (video.module_id) {
-      videoCount.set(video.module_id, (videoCount.get(video.module_id) ?? 0) + 1);
+      videoCount.set(
+        video.module_id,
+        (videoCount.get(video.module_id) ?? 0) + 1,
+      );
     }
   }
 
@@ -185,4 +189,17 @@ export async function getItemForEditor(itemId: string) {
     module: mod?.data ?? null,
     path: path?.data ?? null,
   };
+}
+
+/** Rascunhos que seriam publicados junto com o nivel informado (D63). */
+export async function listDraftsUnder(
+  kind: "path" | "block" | "module",
+  id: string,
+): Promise<Draft[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("content_drafts_under", {
+    p_kind: kind,
+    p_id: id,
+  });
+  return data ?? [];
 }

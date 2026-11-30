@@ -105,6 +105,8 @@ para rascunho. `published_at` guarda a primeira publicação.
 | `can_access_path(path)` | A mesma regra para a sessão; usada nas políticas |
 | `item_parent_visible(block, module, path)` | Bloco publicado, módulo publicado (vídeos) e trilha acessível; ou só a trilha, para a entrega geral |
 | `list_catalog()` | Catálogo do membro: trilhas publicadas do seu vínculo, `accessible` e pré-requisitos que faltam |
+| `content_drafts_under(kind, id)` | Rascunhos dentro de uma trilha, bloco ou módulo, sem passar por conteúdo arquivado (D63). `security invoker`: membro não vê rascunhos |
+| `publish_content(kind, id)` | Publica ou republica o alvo e os rascunhos de dentro em uma transação; só responsável técnico e gerência; `security invoker`, então RLS e gatilhos valem (D63) |
 
 **RLS:**
 - Responsáveis técnicos e gerência leem e escrevem todo o conteúdo; apagam só rascunho (D54).

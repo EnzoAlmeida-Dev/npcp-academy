@@ -1,13 +1,20 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Archive, ArchiveRestore, Send, Trash2 } from "lucide-react";
+import {
+  Archive,
+  ArchiveRestore,
+  Send,
+  SendHorizontal,
+  Trash2,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FormMessage } from "@/components/ui/form-message";
 
 import { deleteDraftAction, setContentStatusAction } from "./actions";
+import { draftTypeLabel, summarizeDrafts, type Draft } from "./drafts";
 import { initialContentState, type ContentFormState } from "./form-state";
 import type { ContentStatus } from "./labels";
 
@@ -24,7 +31,7 @@ const VISIBILITY =
   "Membros só veem o que estiver publicado em todos os níveis: trilha, bloco, módulo e item.";
 
 type Choice = {
-  key: "publish" | "archive" | "republish" | "delete";
+  key: "publish" | "publish_all" | "archive" | "republish" | "delete";
   label: string;
   title: string;
   description: string;
@@ -32,15 +39,23 @@ type Choice = {
   icon: typeof Send;
 };
 
-function choicesFor(kind: ContentKind, status: ContentStatus): Choice[] {
+function choicesFor(
+  kind: ContentKind,
+  status: ContentStatus,
+  drafts: Draft[],
+): Choice[] {
   const noun = NOUNS[kind];
+  const together =
+    drafts.length > 0
+      ? ` Serão publicados junto: ${summarizeDrafts(drafts)}.`
+      : "";
   if (status === "draft") {
     return [
       {
         key: "publish",
         label: "Publicar",
         title: `Publicar ${noun}?`,
-        description: `Depois de publicado, só pode ser arquivado, não apagado. Continua editável. ${VISIBILITY}`,
+        description: `Depois de publicado, só pode ser arquivado, não apagado. Continua editável.${together} ${VISIBILITY}`,
         variant: "primary",
         icon: Send,
       },
@@ -56,7 +71,21 @@ function choicesFor(kind: ContentKind, status: ContentStatus): Choice[] {
     ];
   }
   if (status === "published") {
+    const publishAll: Choice[] =
+      drafts.length > 0
+        ? [
+            {
+              key: "publish_all",
+              label: "Publicar tudo",
+              title: "Publicar todos os rascunhos?",
+              description: `Serão publicados: ${summarizeDrafts(drafts)}. Depois de publicados, só podem ser arquivados. ${VISIBILITY}`,
+              variant: "primary",
+              icon: SendHorizontal,
+            },
+          ]
+        : [];
     return [
+      ...publishAll,
       {
         key: "archive",
         label: "Arquivar",
@@ -73,7 +102,7 @@ function choicesFor(kind: ContentKind, status: ContentStatus): Choice[] {
       key: "republish",
       label: "Republicar",
       title: `Republicar ${noun}?`,
-      description: `Volta a ficar disponível para os membros. ${VISIBILITY}`,
+      description: `Volta a ficar disponível para os membros.${together} ${VISIBILITY}`,
       variant: "secondary",
       icon: ArchiveRestore,
     },
@@ -85,14 +114,20 @@ function StatusChoice({
   id,
   name,
   choice,
+  drafts,
 }: {
   kind: ContentKind;
   id: string;
   name: string;
   choice: Choice;
+  drafts: Draft[];
 }) {
+  const publishes = ["publish", "publish_all", "republish"].includes(
+    choice.key,
+  );
   const [open, setOpen] = useState(false);
-  const action = choice.key === "delete" ? deleteDraftAction : setContentStatusAction;
+  const action =
+    choice.key === "delete" ? deleteDraftAction : setContentStatusAction;
   const [state, formAction, pending] = useActionState(
     async (prev: ContentFormState, formData: FormData) => {
       const result = await action(prev, formData);
@@ -122,6 +157,22 @@ function StatusChoice({
         title={choice.title}
         description={`${name}. ${choice.description}`}
         onClose={() => setOpen(false)}
+        details={
+          publishes && drafts.length > 0 ? (
+            <ul
+              aria-label="Rascunhos que serão publicados"
+              tabIndex={0}
+              className="mt-4 max-h-48 divide-y divide-border overflow-y-auto rounded-lg border border-border"
+            >
+              {drafts.map((draft) => (
+                <li key={draft.id} className="px-3 py-1.5 text-ui text-ink">
+                  <span className="text-muted">{draftTypeLabel(draft)}: </span>
+                  {draft.title}
+                </li>
+              ))}
+            </ul>
+          ) : null
+        }
       >
         <form action={formAction}>
           <input type="hidden" name="kind" value={kind} />
@@ -153,16 +204,20 @@ export function StatusControls({
   id,
   name,
   status,
+  drafts = [],
 }: {
   kind: ContentKind;
   id: string;
   name: string;
   status: ContentStatus;
+  /** Rascunhos de dentro, publicados junto ao publicar este nivel (D63). */
+  drafts?: Draft[];
 }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {choicesFor(kind, status).map((choice) => (
+      {choicesFor(kind, status, drafts).map((choice) => (
         <StatusChoice
+          drafts={drafts}
           key={choice.key}
           kind={kind}
           id={id}

@@ -4,7 +4,12 @@ import { afterAll, describe, expect, it } from "vitest";
 
 import type { Database } from "@/types/database";
 
-import { admin, createUser, deleteCreatedUsers, type TestUser } from "./helpers";
+import {
+  admin,
+  createUser,
+  deleteCreatedUsers,
+  type TestUser,
+} from "./helpers";
 
 type PathInsert = Database["public"]["Tables"]["learning_paths"]["Insert"];
 type ItemInsert = Database["public"]["Tables"]["items"]["Insert"];
@@ -35,7 +40,11 @@ async function createPath(editor: TestUser, values: Partial<PathInsert> = {}) {
   return data;
 }
 
-async function createBlock(editor: TestUser, pathId: string, status: Status = "published") {
+async function createBlock(
+  editor: TestUser,
+  pathId: string,
+  status: Status = "published",
+) {
   const { data, error } = await editor.client
     .from("blocks")
     .insert({
@@ -52,7 +61,11 @@ async function createBlock(editor: TestUser, pathId: string, status: Status = "p
   return data;
 }
 
-async function createModule(editor: TestUser, blockId: string, status: Status = "published") {
+async function createModule(
+  editor: TestUser,
+  blockId: string,
+  status: Status = "published",
+) {
   const { data, error } = await editor.client
     .from("modules")
     .insert({ block_id: blockId, title: "Módulo 1: primeiros passos", status })
@@ -68,7 +81,11 @@ async function createItem(editor: TestUser, values: ItemInsert) {
   return editor.client.from("items").insert(values).select().single();
 }
 
-const videoIn = (blockId: string, moduleId: string, status: Status = "published"): ItemInsert => ({
+const videoIn = (
+  blockId: string,
+  moduleId: string,
+  status: Status = "published",
+): ItemInsert => ({
   block_id: blockId,
   module_id: moduleId,
   item_type: "video",
@@ -78,11 +95,17 @@ const videoIn = (blockId: string, moduleId: string, status: Status = "published"
 });
 
 /** Trilha publicada com bloco, modulo e video publicados. */
-async function publishedPathWithContent(editor: TestUser, values: Partial<PathInsert> = {}) {
+async function publishedPathWithContent(
+  editor: TestUser,
+  values: Partial<PathInsert> = {},
+) {
   const path = await createPath(editor, { status: "published", ...values });
   const block = await createBlock(editor, path.id);
   const mod = await createModule(editor, block.id);
-  const { data: video, error } = await createItem(editor, videoIn(block.id, mod.id));
+  const { data: video, error } = await createItem(
+    editor,
+    videoIn(block.id, mod.id),
+  );
   if (error || !video) {
     throw new Error(`video: ${error?.message}`);
   }
@@ -107,7 +130,10 @@ describe("permissao de escrita (D23)", () => {
   it("autoria vem da sessao, nao do cliente", async () => {
     const reviewer = await createUser("reviewer");
     const other = await createUser("manager");
-    const path = await createPath(reviewer, { created_by: other.id, updated_by: other.id });
+    const path = await createPath(reviewer, {
+      created_by: other.id,
+      updated_by: other.id,
+    });
     expect(path.created_by).toBe(reviewer.id);
     expect(path.updated_by).toBe(reviewer.id);
   });
@@ -144,9 +170,15 @@ describe("permissao de escrita (D23)", () => {
     const editor = await createUser("reviewer");
     const member = await createUser("member", { membership: "efetivado" });
     const { path } = await publishedPathWithContent(editor);
-    await member.client.from("learning_paths").update({ title: "Alterado" }).eq("id", path.id);
+    await member.client
+      .from("learning_paths")
+      .update({ title: "Alterado" })
+      .eq("id", path.id);
     await member.client.from("learning_paths").delete().eq("id", path.id);
-    const { data } = await admin.from("learning_paths").select("title").eq("id", path.id);
+    const { data } = await admin
+      .from("learning_paths")
+      .select("title")
+      .eq("id", path.id);
     expect(data).toEqual([{ title: "Trilha de teste" }]);
   });
 });
@@ -208,9 +240,17 @@ describe("status e exclusao (D26, D54)", () => {
   it("so rascunho pode ser apagado; publicado e arquivado permanecem", async () => {
     const editor = await createUser("reviewer");
     const draft = await createPath(editor);
-    const { path: published, block, mod, video } = await publishedPathWithContent(editor);
+    const {
+      path: published,
+      block,
+      mod,
+      video,
+    } = await publishedPathWithContent(editor);
     const archived = await createPath(editor, { status: "published" });
-    await editor.client.from("learning_paths").update({ status: "archived" }).eq("id", archived.id);
+    await editor.client
+      .from("learning_paths")
+      .update({ status: "archived" })
+      .eq("id", archived.id);
 
     for (const table of ["items", "modules", "blocks"] as const) {
       const id = { items: video.id, modules: mod.id, blocks: block.id }[table];
@@ -226,7 +266,9 @@ describe("status e exclusao (D26, D54)", () => {
       .from("learning_paths")
       .select("id")
       .in("id", [draft.id, published.id, archived.id]);
-    expect(data?.map((p) => p.id).sort()).toEqual([published.id, archived.id].sort());
+    expect(data?.map((p) => p.id).sort()).toEqual(
+      [published.id, archived.id].sort(),
+    );
   });
 
   it("tipo do item fica fixo depois de publicado e o item nao troca de modulo", async () => {
@@ -236,7 +278,10 @@ describe("status e exclusao (D26, D54)", () => {
 
     const typeChange = await editor.client
       .from("items")
-      .update({ item_type: "open_question", approval_criteria: "Resposta completa" })
+      .update({
+        item_type: "open_question",
+        approval_criteria: "Resposta completa",
+      })
       .eq("id", video.id);
     expect(typeChange.error?.message).toContain("item_type_locked");
 
@@ -288,7 +333,10 @@ describe("modulos de videos (D55)", () => {
     const blockB = await createBlock(editor, path.id, "draft");
     const moduleOfB = await createModule(editor, blockB.id, "draft");
 
-    const { error } = await createItem(editor, videoIn(blockA.id, moduleOfB.id, "draft"));
+    const { error } = await createItem(
+      editor,
+      videoIn(blockA.id, moduleOfB.id, "draft"),
+    );
     expect(error?.message).toContain("module_not_in_block");
   });
 
@@ -311,11 +359,20 @@ describe("modulos de videos (D55)", () => {
     const path = await createPath(editor, { status: "published" });
     const block = await createBlock(editor, path.id);
     const draftModule = await createModule(editor, block.id, "draft");
-    const { data: video } = await createItem(editor, videoIn(block.id, draftModule.id));
+    const { data: video } = await createItem(
+      editor,
+      videoIn(block.id, draftModule.id),
+    );
 
-    const modules = await member.client.from("modules").select("id").eq("id", draftModule.id);
+    const modules = await member.client
+      .from("modules")
+      .select("id")
+      .eq("id", draftModule.id);
     expect(modules.data).toHaveLength(0);
-    const items = await member.client.from("items").select("id").eq("id", video!.id);
+    const items = await member.client
+      .from("items")
+      .select("id")
+      .eq("id", video!.id);
     expect(items.data).toHaveLength(0);
   });
 });
@@ -327,7 +384,10 @@ describe("regras dos itens (D38, D40, D45)", () => {
     const block = await createBlock(editor, path.id, "draft");
     const mod = await createModule(editor, block.id, "draft");
 
-    const noUrl = await createItem(editor, { ...videoIn(block.id, mod.id, "draft"), url: null });
+    const noUrl = await createItem(editor, {
+      ...videoIn(block.id, mod.id, "draft"),
+      url: null,
+    });
     expect(noUrl.error).not.toBeNull();
 
     const badScheme = await createItem(editor, {
@@ -401,12 +461,19 @@ describe("competencia do bloco (D53)", () => {
     const path = await createPath(editor);
     const without = await editor.client
       .from("blocks")
-      .insert({ learning_path_id: path.id, title: "Bloco sem competência" } as never);
+      .insert({
+        learning_path_id: path.id,
+        title: "Bloco sem competência",
+      } as never);
     expect(without.error).not.toBeNull();
 
     const tooShort = await editor.client
       .from("blocks")
-      .insert({ learning_path_id: path.id, title: "Bloco", competency_title: "X" });
+      .insert({
+        learning_path_id: path.id,
+        title: "Bloco",
+        competency_title: "X",
+      });
     expect(tooShort.error).not.toBeNull();
   });
 
@@ -462,7 +529,9 @@ describe("pre-requisitos (D27)", () => {
     expect((await link(a.id, a.id)).error).not.toBeNull();
     expect((await link(a.id, b.id)).error).toBeNull();
     expect((await link(b.id, c.id)).error).toBeNull();
-    expect((await link(c.id, a.id)).error?.message).toContain("prerequisite_cycle");
+    expect((await link(c.id, a.id)).error?.message).toContain(
+      "prerequisite_cycle",
+    );
   });
 });
 
@@ -495,10 +564,19 @@ describe("acesso de membros (D33, D44)", () => {
       allowed_memberships: ["efetivado"],
     });
 
-    expect((await trainee.client.from("blocks").select("id").eq("id", block.id)).data).toHaveLength(0);
-    expect((await trainee.client.from("modules").select("id").eq("id", mod.id)).data).toHaveLength(0);
-    expect((await trainee.client.from("items").select("id").eq("id", video.id)).data).toHaveLength(0);
-    const access = await trainee.client.rpc("can_access_path", { p_path_id: path.id });
+    expect(
+      (await trainee.client.from("blocks").select("id").eq("id", block.id))
+        .data,
+    ).toHaveLength(0);
+    expect(
+      (await trainee.client.from("modules").select("id").eq("id", mod.id)).data,
+    ).toHaveLength(0);
+    expect(
+      (await trainee.client.from("items").select("id").eq("id", video.id)).data,
+    ).toHaveLength(0);
+    const access = await trainee.client.rpc("can_access_path", {
+      p_path_id: path.id,
+    });
     expect(access.data).toBe(false);
   });
 
@@ -509,13 +587,24 @@ describe("acesso de membros (D33, D44)", () => {
     const draftBlock = await createBlock(editor, path.id, "draft");
     const second = await createBlock(editor, path.id);
 
-    const blocks = await member.client.from("blocks").select("id").eq("learning_path_id", path.id);
-    expect(blocks.data?.map((b) => b.id).sort()).toEqual([block.id, second.id].sort());
+    const blocks = await member.client
+      .from("blocks")
+      .select("id")
+      .eq("learning_path_id", path.id);
+    expect(blocks.data?.map((b) => b.id).sort()).toEqual(
+      [block.id, second.id].sort(),
+    );
     expect(blocks.data?.map((b) => b.id)).not.toContain(draftBlock.id);
 
-    const modules = await member.client.from("modules").select("id").eq("block_id", block.id);
+    const modules = await member.client
+      .from("modules")
+      .select("id")
+      .eq("block_id", block.id);
     expect(modules.data?.map((m) => m.id)).toEqual([mod.id]);
-    const items = await member.client.from("items").select("id").eq("module_id", mod.id);
+    const items = await member.client
+      .from("items")
+      .select("id")
+      .eq("module_id", mod.id);
     expect(items.data?.map((i) => i.id)).toEqual([video.id]);
   });
 
@@ -540,19 +629,29 @@ describe("acesso de membros (D33, D44)", () => {
     });
 
     const traineeCatalog = await trainee.client.rpc("list_catalog");
-    expect(traineeCatalog.data?.find((p) => p.id === general.id)).toMatchObject({
-      accessible: false,
-      missing_prerequisites: ["Trilha trainee"],
-    });
-    const hidden = await trainee.client.from("blocks").select("id").eq("learning_path_id", general.id);
+    expect(traineeCatalog.data?.find((p) => p.id === general.id)).toMatchObject(
+      {
+        accessible: false,
+        missing_prerequisites: ["Trilha trainee"],
+      },
+    );
+    const hidden = await trainee.client
+      .from("blocks")
+      .select("id")
+      .eq("learning_path_id", general.id);
     expect(hidden.data).toHaveLength(0);
 
     const efetivadoCatalog = await efetivado.client.rpc("list_catalog");
-    expect(efetivadoCatalog.data?.find((p) => p.id === general.id)).toMatchObject({
+    expect(
+      efetivadoCatalog.data?.find((p) => p.id === general.id),
+    ).toMatchObject({
       accessible: true,
       missing_prerequisites: [],
     });
-    const visible = await efetivado.client.from("blocks").select("id").eq("learning_path_id", general.id);
+    const visible = await efetivado.client
+      .from("blocks")
+      .select("id")
+      .eq("learning_path_id", general.id);
     expect(visible.data?.map((b) => b.id)).toEqual([block.id]);
   });
 
@@ -561,11 +660,180 @@ describe("acesso de membros (D33, D44)", () => {
     const manager = await createUser("manager");
     const member = await createUser("member", { membership: "efetivado" });
     const { path } = await publishedPathWithContent(editor);
-    await manager.client.rpc("set_user_disabled", { p_user_id: member.id, p_disabled: true });
+    await manager.client.rpc("set_user_disabled", {
+      p_user_id: member.id,
+      p_disabled: true,
+    });
 
-    const { data } = await member.client.from("learning_paths").select("id").eq("id", path.id);
+    const { data } = await member.client
+      .from("learning_paths")
+      .select("id")
+      .eq("id", path.id);
     expect(data).toHaveLength(0);
     const catalog = await member.client.rpc("list_catalog");
     expect(catalog.data ?? []).toHaveLength(0);
+  });
+});
+
+describe("publicar por hierarquia (D63)", () => {
+  const statusOf = async (
+    table: "learning_paths" | "blocks" | "modules" | "items",
+    id: string,
+  ) =>
+    (await admin.from(table).select("status").eq("id", id).single()).data
+      ?.status;
+
+  const delivery = (blockId: string, status: Status = "draft"): ItemInsert => ({
+    block_id: blockId,
+    item_type: "open_question",
+    title: "Questão",
+    approval_criteria: "Clareza",
+    status,
+  });
+
+  async function draftTree(editor: TestUser) {
+    const path = await createPath(editor);
+    const block = await createBlock(editor, path.id, "draft");
+    const mod = await createModule(editor, block.id, "draft");
+    const video = (await createItem(editor, videoIn(block.id, mod.id, "draft")))
+      .data!;
+    const question = (await createItem(editor, delivery(block.id))).data!;
+    const final = (
+      await createItem(editor, {
+        learning_path_id: path.id,
+        item_type: "path_final",
+        title: "Projeto final",
+        approval_criteria: "Site no ar",
+      })
+    ).data!;
+    return { path, block, mod, video, question, final };
+  }
+
+  const publish = (editor: TestUser, kind: string, id: string) =>
+    editor.client.rpc("publish_content", { p_kind: kind, p_id: id });
+
+  it("publicar o modulo publica os videos em rascunho, e nada acima dele", async () => {
+    const editor = await createUser("reviewer");
+    const t = await draftTree(editor);
+    const { data, error } = await publish(editor, "module", t.mod.id);
+    expect(error).toBeNull();
+    expect(data).toBe(2);
+    expect(await statusOf("modules", t.mod.id)).toBe("published");
+    expect(await statusOf("items", t.video.id)).toBe("published");
+    expect(await statusOf("items", t.question.id)).toBe("draft");
+    expect(await statusOf("blocks", t.block.id)).toBe("draft");
+    expect(await statusOf("learning_paths", t.path.id)).toBe("draft");
+  });
+
+  it("publicar o bloco publica modulos, videos e entregas dele", async () => {
+    const editor = await createUser("reviewer");
+    const t = await draftTree(editor);
+    const other = await createBlock(editor, t.path.id, "draft");
+    expect((await publish(editor, "block", t.block.id)).data).toBe(4);
+    for (const [table, id] of [
+      ["blocks", t.block.id],
+      ["modules", t.mod.id],
+      ["items", t.video.id],
+      ["items", t.question.id],
+    ] as const) {
+      expect(await statusOf(table, id)).toBe("published");
+    }
+    expect(await statusOf("blocks", other.id)).toBe("draft");
+    expect(await statusOf("items", t.final.id)).toBe("draft");
+  });
+
+  it("publicar a trilha publica tudo e o membro passa a ver", async () => {
+    const editor = await createUser("reviewer");
+    const member = await createUser("member", { membership: "efetivado" });
+    const t = await draftTree(editor);
+    const listed = await editor.client.rpc("content_drafts_under", {
+      p_kind: "path",
+      p_id: t.path.id,
+    });
+    expect(listed.data?.map((d) => d.id).sort()).toEqual(
+      [t.block.id, t.mod.id, t.video.id, t.question.id, t.final.id].sort(),
+    );
+
+    expect((await publish(editor, "path", t.path.id)).data).toBe(6);
+    const items = await member.client
+      .from("items")
+      .select("id")
+      .in("id", [t.video.id, t.question.id, t.final.id]);
+    expect(items.data).toHaveLength(3);
+    const left = await editor.client.rpc("content_drafts_under", {
+      p_kind: "path",
+      p_id: t.path.id,
+    });
+    expect(left.data).toEqual([]);
+  });
+
+  it("nao republica arquivados nem mexe no que esta dentro deles", async () => {
+    const editor = await createUser("reviewer");
+    const path = await createPath(editor, { status: "published" });
+    const block = await createBlock(editor, path.id);
+    const archived = await createModule(editor, block.id, "published");
+    const inside = (
+      await createItem(editor, videoIn(block.id, archived.id, "draft"))
+    ).data!;
+    await editor.client
+      .from("modules")
+      .update({ status: "archived" })
+      .eq("id", archived.id);
+    const open = await createModule(editor, block.id, "published");
+    const archivedVideo = (
+      await createItem(editor, videoIn(block.id, open.id, "published"))
+    ).data!;
+    await editor.client
+      .from("items")
+      .update({ status: "archived" })
+      .eq("id", archivedVideo.id);
+
+    expect((await publish(editor, "path", path.id)).data).toBe(0);
+    expect(await statusOf("modules", archived.id)).toBe("archived");
+    expect(await statusOf("items", inside.id)).toBe("draft");
+    expect(await statusOf("items", archivedVideo.id)).toBe("archived");
+  });
+
+  it("publicar tudo em um nivel ja publicado publica so os rascunhos de dentro", async () => {
+    const editor = await createUser("reviewer");
+    const { block, mod } = await publishedPathWithContent(editor);
+    const late = (await createItem(editor, videoIn(block.id, mod.id, "draft")))
+      .data!;
+    expect((await publish(editor, "block", block.id)).data).toBe(1);
+    expect(await statusOf("items", late.id)).toBe("published");
+  });
+
+  it("republicar o modulo arquivado publica tambem os rascunhos dele", async () => {
+    const editor = await createUser("reviewer");
+    const path = await createPath(editor, { status: "published" });
+    const block = await createBlock(editor, path.id);
+    const mod = await createModule(editor, block.id, "published");
+    await editor.client
+      .from("modules")
+      .update({ status: "archived" })
+      .eq("id", mod.id);
+    const video = (await createItem(editor, videoIn(block.id, mod.id, "draft")))
+      .data!;
+    expect((await publish(editor, "module", mod.id)).data).toBe(2);
+    expect(await statusOf("items", video.id)).toBe("published");
+  });
+
+  it("membro nao publica; alvo inexistente ou tipo invalido sao recusados", async () => {
+    const editor = await createUser("reviewer");
+    const member = await createUser("member", { membership: "efetivado" });
+    const t = await draftTree(editor);
+    const denied = await publish(member, "path", t.path.id);
+    expect(denied.error?.message).toContain("not_authorized");
+    expect(await statusOf("learning_paths", t.path.id)).toBe("draft");
+    const seen = await member.client.rpc("content_drafts_under", {
+      p_kind: "path",
+      p_id: t.path.id,
+    });
+    expect(seen.data).toEqual([]);
+
+    const missing = await publish(editor, "module", randomUUID());
+    expect(missing.error?.message).toContain("not_found");
+    const invalid = await publish(editor, "tudo", t.path.id);
+    expect(invalid.error?.message).toContain("invalid_input");
   });
 });

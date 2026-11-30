@@ -3,7 +3,7 @@
 Documento vivo: atualizar ao concluir cada etapa. Serve para retomar o trabalho sem depender do histórico de conversa com o agente. Não contém segredos.
 
 - **Atualizado em:** 2026-11-29.
-- **Em andamento:** Fase 3 (conteúdo e trilhas). Em produção desde 2026-11-29 (`main` em `b12b57e`, CI verde): 3a, 3b, 3c, D58 e a correção do esqueleto. Concluídas **localmente**, em commits ainda não enviados: D61 (responsáveis técnicos na tela de Usuários), 3d (eventos de acompanhamento e prazos) e **3e (área do membro em `/paths`)**. Migrações `20261129130000` e `20261129140000` aplicadas na nuvem pelo responsável do produto; antes do push, aplicar também `20261129150000_member_events`. Falta 3f (seed fictício local).
+- **Em andamento:** Fase 3 (conteúdo e trilhas). Em produção desde 2026-11-29 (`main` em `b12b57e`, CI verde): 3a, 3b, 3c, D58 e a correção do esqueleto. Concluídas **localmente**, em commits ainda não enviados: D61 (responsáveis técnicos na tela de Usuários), 3d (eventos de acompanhamento e prazos) **3e (área do membro em `/paths`)** e D63 (publicação em hierarquia). Migrações `20261129130000` e `20261129140000` aplicadas na nuvem pelo responsável do produto; antes do push, aplicar também `20261129150000_member_events` e `20261129160000_publish_content`. Falta 3f (seed fictício local).
 - **Fases concluídas:** 1 (fundação), 2 (identidade e convites) e 2b (contas e qualidade, em produção). Ver `IMPLEMENTATION_PLAN.md`.
 
 ## Ambientes
@@ -13,7 +13,7 @@ Documento vivo: atualizar ao concluir cada etapa. Serve para retomar o trabalho 
 | Supabase | Projeto em nuvem `npcp-academy` (ref `vzkhvbygaodtrmhsputz`), região São Paulo |
 | E-mail de Auth | SMTP Resend configurado; confirmação de e-mail ativa; redirects na allowlist |
 | Primeiro gerente | Criado via `seed:manager` |
-| Migrações | 13 no repositório; 12 aplicadas na nuvem (as duas últimas informadas pelo responsável do produto, sem consulta de conferência); `20261129150000` (3e) pendente. As três últimas foram aplicadas pelo SQL Editor e registradas em `schema_migrations`, porque a rede local bloqueia a porta do Postgres (`db push` trava) |
+| Migrações | 14 no repositório; 12 aplicadas na nuvem (as duas últimas informadas pelo responsável do produto, sem consulta de conferência); `20261129150000` (3e) e `20261129160000` (D63) pendentes. As três últimas foram aplicadas pelo SQL Editor e registradas em `schema_migrations`, porque a rede local bloqueia a porta do Postgres (`db push` trava) |
 
 ## O que está implementado
 
@@ -65,6 +65,7 @@ Ver seção "Implementado" de `docs/architecture/DATA_MODEL.md`.
 | `20261129120000_membership_member_only` | Responsável técnico e gerência sempre efetivados: correção dos dados, gatilho e CHECK; `change_user_role` e `set_user_membership` ajustadas (D58) |
 | `20261129130000_reviewer_memberships` | Responsáveis técnicos listam usuários e alteram o vínculo de membros (D61) |
 | `20261129150000_member_events` | `my_current_events()`: evento e prazos da própria pessoa (3e) |
+| `20261129160000_publish_content` | `content_drafts_under` e `publish_content`: publicação em hierarquia (D63) |
 | `20261129140000_path_events` | Eventos de acompanhamento, designados e prazos por bloco, com regras de datas, sobreposição e elegibilidade; `list_event_people` (D49, D50, D59, D60) |
 
 ### UI
@@ -75,12 +76,12 @@ Revisão de UI/UX em 2026-11-03: foco visível em superfícies escuras, bordas d
 ## Testes
 | Tipo | Conteúdo | Como rodar |
 |---|---|---|
-| Unitários/componente (Vitest) | 131 testes: área do membro (links do YouTube, prazos), eventos (dia de Brasília, situação, validação, mensagens), cobertura do esqueleto de carregamento, conteúdo (validação dos formulários, mensagens de erro, ordenação), identidade visual (manifest e arquivos da marca), papéis, token, navegação, contraste dos tokens, datas, componentes interativos, progresso em chevrons, resumo do dashboard, validação de nome e senha, mensagens de erro, redirecionamento seguro | `npm test` |
-| Integração (Vitest + Supabase local) | 97 testes, incluindo eventos vistos pelo membro (só os próprios, em andamento antes do próximo, encerrado, concluído, removido e conta desativada fora), eventos (permissões, datas, elegibilidade, sobreposição inclusive concorrente, apagar e encerrar, prazos por bloco, acesso inalterado), responsável técnico na tela de Usuários (D61), vínculo por papel (D58), conteúdo (permissões por papel, autoria pela sessão, edição, status, exclusão só de rascunho, módulos de vídeos, regras dos itens, ciclos de pré-requisito, acesso por vínculo e pré-requisito, competência do bloco): alteração de papel (permitido/negado, próprio papel, conta não ativada, **concorrência entre dois gerentes**), desativação com sessão válida, reativação, histórico de eventos, nome de exibição, perfil alheio, RLS e consumo de convites (válido, reuso, e-mail divergente, expirado, em nome de outro) | `npm run test:integration` |
+| Unitários/componente (Vitest) | 133 testes: resumo de rascunhos, área do membro (links do YouTube, prazos), eventos (dia de Brasília, situação, validação, mensagens), cobertura do esqueleto de carregamento, conteúdo (validação dos formulários, mensagens de erro, ordenação), identidade visual (manifest e arquivos da marca), papéis, token, navegação, contraste dos tokens, datas, componentes interativos, progresso em chevrons, resumo do dashboard, validação de nome e senha, mensagens de erro, redirecionamento seguro | `npm test` |
+| Integração (Vitest + Supabase local) | 104 testes, incluindo publicação em hierarquia (por nível, arquivados intactos, membro negado), eventos vistos pelo membro (só os próprios, em andamento antes do próximo, encerrado, concluído, removido e conta desativada fora), eventos (permissões, datas, elegibilidade, sobreposição inclusive concorrente, apagar e encerrar, prazos por bloco, acesso inalterado), responsável técnico na tela de Usuários (D61), vínculo por papel (D58), conteúdo (permissões por papel, autoria pela sessão, edição, status, exclusão só de rascunho, módulos de vídeos, regras dos itens, ciclos de pré-requisito, acesso por vínculo e pré-requisito, competência do bloco): alteração de papel (permitido/negado, próprio papel, conta não ativada, **concorrência entre dois gerentes**), desativação com sessão válida, reativação, histórico de eventos, nome de exibição, perfil alheio, RLS e consumo de convites (válido, reuso, e-mail divergente, expirado, em nome de outro) | `npm run test:integration` |
 | Manual — e-mail | 9 verificações do convite com Mailpit | `node --env-file-if-exists=.env.development.local scripts/e2e-invite-email.mjs` |
 | CI | Os dois primeiros, mais lint, typecheck e build, a cada push/PR | `.github/workflows/ci.yml` |
 
-Última execução (2026-11-29, local): lint OK; typecheck OK; `npm test` 131/131; `npm run test:integration` 97/97; `npm run build` OK. Conteúdo e vínculo conferidos no navegador pelo responsável do produto antes do push; esqueleto conferido em Chrome com build de produção local. CI do GitHub verde no push `b12b57e` (2026-11-29): lint, tipos, testes, build e integração. Telas autenticadas conferidas em Chrome real contra o Supabase local no redesign (2026-11-05), em desktop e celular. **Não executado:** recuperação de senha com e-mail real em produção.
+Última execução (2026-11-29, local): lint OK; typecheck OK; `npm test` 133/133; `npm run test:integration` 104/104; `npm run build` OK. Conteúdo e vínculo conferidos no navegador pelo responsável do produto antes do push; esqueleto conferido em Chrome com build de produção local. CI do GitHub verde no push `b12b57e` (2026-11-29): lint, tipos, testes, build e integração. Telas autenticadas conferidas em Chrome real contra o Supabase local no redesign (2026-11-05), em desktop e celular. **Não executado:** recuperação de senha com e-mail real em produção.
 
 ### Cobertura de critérios de aceitação
 | AC | Estado |
@@ -97,6 +98,7 @@ Revisão de UI/UX em 2026-11-03: foco visível em superfícies escuras, bordas d
 | AC-58, AC-67 | Cobertos por integração e unitários; telas conferidas só por lint, tipos e build |
 | AC-59 (prazos), AC-64, AC-68 | Implementados em `/content/events`; regras cobertas por integração; telas conferidas em Chrome com build de produção local. Selo de atraso na Fase 4 e métricas na Fase 7 |
 | AC-06, AC-08, AC-09, AC-57, AC-60 | Regra no banco coberta por integração; telas do membro em `/paths` conferidas em Chrome com build de produção local (rascunho oculto também para quem edita, 404 por endereço direto, trainee bloqueado com o motivo) |
+| AC-69 | Coberto por integração e unitários; aviso, confirmação e Publicar tudo conferidos em Chrome |
 | AC-47 | Bloqueio e motivo exibidos; "rejeitar iniciar atividades" depende do progresso (Fase 4) |
 | AC-05 | Implementado (`server-only`, sem `NEXT_PUBLIC_` em segredos); sem verificação automatizada do bundle |
 | AC-37 | Parcial (app shell responsivo; sem teste em navegador) |
@@ -151,3 +153,4 @@ Revisão de UI/UX em 2026-11-03: foco visível em superfícies escuras, bordas d
 | 2026-11-29 | D59, D60 (eventos de acompanhamento); D61: responsáveis técnicos na tela de Usuários (local) |
 | 2026-11-29 | Fase 3d: eventos de acompanhamento, designação e prazos por bloco (local) |
 | 2026-11-29 | Fase 3e: área do membro em `/paths`, com player do YouTube na página (D62, local) |
+| 2026-11-29 | D63: publicação em hierarquia, aviso de rascunhos e Publicar tudo (local) |
