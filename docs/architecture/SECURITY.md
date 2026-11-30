@@ -33,6 +33,7 @@ Proteger contra:
 | Ação | member | reviewer | manager |
 |---|---|---|---|
 | Ler conteúdo publicado de trilhas desbloqueadas | ✓ | ✓ | ✓ |
+| Ver o próprio evento de acompanhamento e os prazos (`my_current_events`), sem ver quem mais está nele | ✓ | ✓ | ✓ |
 | Alterar o próprio progresso, criar/consultar as próprias submissões | ✓ | ✓ | ✓ |
 | Definir o próprio nome de exibição e trocar a própria senha | ✓ | ✓ | ✓ |
 | Ver ranking (nome, nível, XP) | ✓ | ✓ | ✓ |
@@ -53,6 +54,8 @@ Restrições que valem para todos os papéis:
 - Ninguém revisa a própria entrega nem corrige o próprio XP ou competência.
 - Ninguém altera o próprio papel ou vínculo nem desativa a própria conta; o último gerente ativo não pode ser rebaixado nem desativado (D29). Operações concorrentes são serializadas por bloqueio das linhas de gerentes.
 - Responsável técnico e gerência são sempre efetivados: gatilho e restrição em `profiles` e `invitations` valem para qualquer escrita, inclusive com a chave de serviço (D58).
+- Na área Trilhas, cada consulta filtra conteúdo publicado: quem edita lê rascunhos pelo RLS, mas não os vê como membro (D62).
+- Publicar em hierarquia (`publish_content`) e listar rascunhos rodam com os direitos de quem chama (`security invoker`): RLS e gatilhos continuam valendo (D63).
 - Usuário inativo ou desativado não tem papel efetivo (`current_profile_role()` retorna nulo).
 - Nenhum papel, `user_id`, XP ou status enviado pelo cliente é confiado sem verificação no servidor.
 

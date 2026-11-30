@@ -140,14 +140,34 @@ confirmação por `ConfirmDialog` antes de executar.
 
 ### Padrões para as próximas fases
 
-Componentes já prontos para a Fase 3 em diante, sem dados fictícios até lá:
+Componentes prontos para quando houver progresso (Fase 4):
 
-- **Trilha no catálogo:** `ProgressChevrons` com um segmento por módulo, texto "x de y".
+- **Trilha no catálogo:** `ProgressChevrons` com um segmento por bloco, texto "x de y".
 - **Navegação de módulos e atividades:** `StepList` com concluída, em andamento e
   bloqueada; bloqueio sempre com o motivo, como exige o estado "Bloqueado".
 - **Painel gerencial:** `StatStrip` para números e `SegmentedBar` para partes de um total.
 - **XP e nível:** secundários em relação a competências e entregas; não apresentar XP como
   proficiência.
+
+### Padrões criados na Fase 3
+
+- **Caminho (`Breadcrumbs`):** no topo das páginas de Conteúdo e de Trilhas, do nível mais
+  alto ao atual.
+- **Criação recolhida (`AddPanel`):** formulário de criar dentro de um `details` tracejado,
+  para não competir com a lista acima dele.
+- **Status de conteúdo (`StatusControls`):** selo com ponto de cor e ações conforme o estado
+  (publicar, arquivar, republicar, apagar rascunho, "Publicar tudo"), sempre com confirmação.
+  A confirmação usa o espaço `details` do `ConfirmDialog` para listar o que será publicado.
+- **Aviso de rascunhos (`DraftNotice`):** faixa `warning` no topo do editor quando há
+  rascunhos dentro do nível, invisíveis para membros.
+- **Ordem (`MoveButtons`):** subir e descer, desabilitados nas pontas.
+- **Área do membro:** cartões no catálogo; trilha bloqueada com `StatusPanel` e o motivo;
+  competência do bloco em destaque com o ícone em `primary`; módulo como cartão com os vídeos
+  em linhas; prazos com ícone de calendário (`DueText`, `EventNotice`).
+- **Vídeo (`VideoPlayer`):** player 16:9 do YouTube pelo domínio sem cookies, com o link
+  "Abrir no YouTube" abaixo; vídeos de outros sites viram um cartão com link externo (D62).
+- **Datas de evento:** dias exibidos como dd/mm/aaaa sem converter fuso (`formatDay`).
+- **Esqueleto:** um `loading.tsx` por seção com sub-rotas (ver `STATUS.md`).
 
 ## Componentes e estados
 

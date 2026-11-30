@@ -20,8 +20,9 @@ Haverá duas trilhas principais:
 acesso às trilhas; as permissões vêm do papel (membro, responsável técnico, gerência). Só o
 papel **membro** pode ser trainee. Regras:
 
-- **Efetivado** tem acesso a todas as trilhas publicadas.
-- **Trainee** precisa concluir a trilha trainee antes de acessar as demais.
+- **Efetivado** tem acesso a todas as trilhas publicadas abertas ao seu vínculo.
+- **Trainee** precisa concluir a trilha trainee antes de acessar as demais. A conclusão de
+  trilha só passa a contar com o progresso (Fase 4); até lá, o pré-requisito bloqueia.
 - A gerência define o vínculo de **membros** no convite e o altera na tela de Usuários; a
   efetivação é essa alteração, registrada em histórico com autor e data. Progresso, XP e
   títulos são mantidos (Suposição).

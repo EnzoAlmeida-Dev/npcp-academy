@@ -55,7 +55,7 @@ npm run dev        # http://127.0.0.1:3000 (use 127.0.0.1, não localhost)
 ```
 
 - Studio: `http://127.0.0.1:55424` · Mailpit (e-mails locais): `http://127.0.0.1:55425`.
-- Contas de teste locais: `node --env-file-if-exists=.env.development.local scripts/seed-local-test-accounts.mjs`.
+- Contas de teste locais: `node --env-file-if-exists=.env.development.local scripts/seed-local-test-accounts.mjs` (gerência efetivada e membro trainee; senha impressa pelo script; só no banco local).
 
 ### Bootstrap do primeiro gerente
 - Nuvem: `npm run seed:manager -- --email=gerente@exemplo.com --confirm`
@@ -83,7 +83,9 @@ Verificação manual do fluxo de convite com e-mail (Supabase local + Mailpit): 
 - Migrações versionadas em `supabase/migrations/`. Mudança de esquema sempre por nova migração.
 - Seed fictício em `supabase/seed.sql` (nunca dados reais).
 - Após mudar o esquema: `npx supabase gen types typescript --local > src/types/database.ts`.
-- Nuvem: `npx supabase link --project-ref <ref>`, conferir com `npx supabase migration list --linked` e aplicar com `npx supabase db push`. **Nunca** execute `db reset --linked`.
+- Nuvem (procedimento em uso): a rede local bloqueia a porta do Postgres e `db push` trava. Para cada migração nova, na ordem do nome do arquivo: colar o arquivo no SQL Editor do Supabase e executar; registrar com `insert into supabase_migrations.schema_migrations (version, name) values ('<versão>', '<nome>');`; conferir com uma consulta (`to_regclass`, `to_regprocedure` e a contagem em `schema_migrations`). Só então dar push na `main`, porque o Vercel publica a `main`.
+- Alternativa, de uma rede que alcance o banco: `npx supabase link --project-ref <ref>`, conferir com `npx supabase migration list --linked` e aplicar com `npx supabase db push`. **Nunca** execute `db reset --linked`.
+- Após gerar os tipos, formatar com `npx prettier@3.3.3 --no-semi --write src/types/database.ts` e manter o bloco `__InternalSupabase: {` no topo de `Database`.
 
 ## Implantação (Vercel)
 
