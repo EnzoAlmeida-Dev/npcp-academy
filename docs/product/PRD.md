@@ -231,8 +231,15 @@ Não há métrica de dias sem atividade nem prazo de inatividade (D47).
 | Concluíram no período | Quantos concluíram até a data de conclusão do evento (Suposição) |
 | Iniciaram | Quantos designados iniciaram ao menos um item da trilha |
 
-Uma trilha sem evento mostra só quantas pessoas concluíram e iniciaram, sem taxa: sem um grupo
-designado não há denominador confiável.
+**Por trilha, com ou sem evento (D59):**
+
+| Métrica | Definição |
+|---|---|
+| Taxa de conclusão geral | Quem concluiu a trilha ÷ quem iniciou ao menos um item |
+| Em evento e por conta própria | Quantos iniciaram e concluíram, separados entre designados em um evento da trilha e os demais |
+
+Quem nunca iniciou a trilha não entra na taxa geral. Sem evento não há taxa sobre um grupo
+designado nem prazo.
 
 **Regras gerais:**
 

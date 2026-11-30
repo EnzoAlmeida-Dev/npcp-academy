@@ -147,7 +147,7 @@ Os prazos são definidos **no evento**, não na trilha nem no bloco:
   - o prazo de um bloco não pode ser posterior ao prazo do evento;
   - alterar um prazo não altera o histórico de progresso, entregas ou XP.
 
-### 3.2 Eventos de trilha (D49)
+### 3.2 Eventos de acompanhamento (D49, D59, D60)
 
 Um evento é uma rodada da trilha para um grupo definido de pessoas (por exemplo, a turma de
 trainees de um semestre).
@@ -158,6 +158,13 @@ trainees de um semestre).
   membros designados. Assim, quem tem acesso à trilha mas não está fazendo essa rodada não puxa
   a taxa para baixo.
 - Serve para **controlar** quem foi designado para cada trilha.
+- É só **acompanhamento**: não limita quem pode fazer a trilha. Quem faz por conta própria
+  entra na taxa geral entre quem iniciou e aparece separado de quem está em evento (D59).
+  Uma capacitação pontual pode ser um evento de uma pessoa só.
+- Qualquer pessoa com acesso à trilha, de qualquer papel, pode ser designada; uma pessoa não
+  fica em dois eventos simultâneos da mesma trilha (D60).
+- O evento só pode ser apagado antes do início; depois, é encerrado (D60).
+- Datas e prazos são dias; o prazo vale até 23:59 no horário de Brasília (D60).
 - Cada evento tem seu prazo (seção 3.1), por isso uma trilha com várias turmas pode ter
   prazos diferentes para cada uma.
 - Regras assumidas (Suposição):
