@@ -7,6 +7,7 @@ describe("navegacao por papel", () => {
     const keys = getNavItemsForRole("member").map((i) => i.key);
     expect(keys).toContain("dashboard");
     expect(keys).toContain("paths");
+    expect(NAV_ITEMS.find((i) => i.key === "paths")?.status).toBe("available");
     expect(keys).toContain("competencies");
     expect(keys).not.toContain("reviews");
     expect(keys).not.toContain("content");

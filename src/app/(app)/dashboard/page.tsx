@@ -28,8 +28,8 @@ const FIRST_STEPS: Step[] = [
   {
     key: "path",
     title: "Começar a primeira trilha",
-    description: "Disponível quando a primeira trilha for publicada.",
-    status: "locked",
+    description: "As trilhas disponíveis para você estão em Trilhas.",
+    status: "current",
   },
 ];
 
@@ -77,7 +77,10 @@ async function ManagerOverview({
             { label: "Contas ativas", value: summary.active },
             { label: "Aguardando ativação", value: summary.pendingActivation },
             { label: "Contas desativadas", value: summary.disabled },
-            { label: "Convites em aberto", value: countOpenInvitations(invitations) },
+            {
+              label: "Convites em aberto",
+              value: countOpenInvitations(invitations),
+            },
           ]}
         />
       </section>
@@ -120,7 +123,10 @@ async function ManagerOverview({
                   href={item.href}
                   className="group flex items-center gap-3 px-4 py-3.5 transition-colors duration-150 hover:bg-sheet"
                 >
-                  <NavIcon name={item.key} className="size-4 shrink-0 text-muted" />
+                  <NavIcon
+                    name={item.key}
+                    className="size-4 shrink-0 text-muted"
+                  />
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm text-ink">{item.label}</span>
                     <span className="block truncate text-ui text-muted">

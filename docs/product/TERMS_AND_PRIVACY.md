@@ -163,6 +163,7 @@ Usamos prestadores para operar a plataforma. Eles tratam os dados em nosso nome:
 | Supabase | Banco de dados e autenticação | Projeto na região de São Paulo (Brasil) |
 | Vercel | Hospedagem da aplicação | Pode processar requisições fora do Brasil |
 | Resend | Envio dos e-mails de convite-confirmação e recuperação de senha | Pode processar dados fora do Brasil |
+| YouTube (Google) | Exibição dos vídeos das trilhas dentro da página, pelo modo sem cookies | Ao tocar um vídeo, o YouTube recebe dados técnicos do seu navegador, como o endereço IP |
 
 [DECIDIR/CONFIRMAR: transferência internacional de dados (LGPD, art. 33) e os contratos com
 esses prestadores.] Não compartilhamos seus dados com terceiros para outros fins, salvo

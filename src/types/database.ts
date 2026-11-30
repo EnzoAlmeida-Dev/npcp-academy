@@ -791,6 +791,17 @@ export type Database = {
         Returns: undefined
       }
       lock_path_events: { Args: { p_path_id: string }; Returns: undefined }
+      my_current_events: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          block_dues: Json
+          ends_on: string
+          event_id: string
+          learning_path_id: string
+          name: string
+          starts_on: string
+        }[]
+      }
       other_active_managers: { Args: { p_user_id: string }; Returns: number }
       revoke_invitation: { Args: { p_invitation_id: string }; Returns: boolean }
       role_rank: {

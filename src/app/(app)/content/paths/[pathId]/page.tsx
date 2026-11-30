@@ -72,6 +72,14 @@ export default async function EditPathPage({
           <Badge tone={STATUS_TONES[path.status]}>
             {STATUS_LABELS[path.status]}
           </Badge>
+          {path.status === "published" ? (
+            <Link
+              href={`/paths/${path.id}`}
+              className="text-ui font-semibold text-secondary hover:text-primary"
+            >
+              Ver como membro
+            </Link>
+          ) : null}
           <StatusControls
             kind="path"
             id={path.id}

@@ -125,7 +125,10 @@ O evento só acompanha: não libera nem bloqueia a trilha (D59). Datas são dias
   vier antes). As escritas que afetam isso são serializadas por um bloqueio por trilha
   (`lock_path_events`), para que designações concorrentes não furem a regra.
 - **RLS:** só responsáveis técnicos e gerência leem e escrevem. Apagar evento só antes do
-  início (`starts_on > today_sao_paulo()`). Membros ainda não leem eventos (entra na 3e).
+  início (`starts_on > today_sao_paulo()`). Membros não leem as tabelas de eventos.
+- **`my_current_events()`** (3e, migração `20261129150000_member_events`): para a pessoa da
+  sessão, um evento por trilha, o em andamento ou o próximo, só onde ela está designada e
+  ativa, com `block_dues` (`{ block_id: due_on }`). Não expõe quem mais está no evento.
 - **`list_event_people(event)`:** responsável técnico e gerência; contas ativas e quem já
   passou pelo evento, com nome, e-mail (D61), papel, vínculo, se pode ser designado e o nome
   de outro evento simultâneo em que já está.

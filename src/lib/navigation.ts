@@ -29,7 +29,7 @@ export const NAV_ITEMS: NavItem[] = [
     href: "/paths",
     section: "learn",
     requiredRole: "member",
-    status: "soon",
+    status: "available",
   },
   {
     key: "competencies",

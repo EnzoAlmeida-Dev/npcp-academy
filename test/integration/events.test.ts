@@ -481,13 +481,11 @@ describe("eventos: prazos por bloco (D31, D50)", () => {
     const event = await createEvent(editor, path.id, -5, 30);
     const block = await blockOf(editor, path.id);
     for (const offset of [31, -6]) {
-      const { error } = await editor.client
-        .from("path_event_blocks")
-        .insert({
-          event_id: event.id,
-          block_id: block.id,
-          due_on: day(offset),
-        });
+      const { error } = await editor.client.from("path_event_blocks").insert({
+        event_id: event.id,
+        block_id: block.id,
+        due_on: day(offset),
+      });
       expect(error?.message).toContain("block_due_outside_event");
     }
 
@@ -542,5 +540,103 @@ describe("eventos: acesso a trilha nao muda (D59)", () => {
       });
       expect(data).toBe(true);
     }
+  });
+});
+
+describe("eventos vistos pelo membro (3e)", () => {
+  it("cada pessoa ve so o proprio evento: o em andamento antes do proximo", async () => {
+    const editor = await createUser("reviewer");
+    const path = await publishedPath(editor);
+    const current = await createEvent(editor, path.id, -5, 10, "Turma atual");
+    const next = await createEvent(editor, path.id, 20, 40, "Turma seguinte");
+    const person = await createUser("member");
+    const other = await createUser("member");
+    await designate(editor, current.id, person.id);
+    await designate(editor, next.id, person.id);
+
+    const { data, error } = await person.client.rpc("my_current_events");
+    expect(error).toBeNull();
+    expect(data?.filter((e) => e.learning_path_id === path.id)).toEqual([
+      expect.objectContaining({ event_id: current.id, name: "Turma atual" }),
+    ]);
+
+    const otherView = await other.client.rpc("my_current_events");
+    expect(
+      otherView.data?.find((e) => e.learning_path_id === path.id),
+    ).toBeUndefined();
+    // Continua sem ler eventos e designados diretamente.
+    expect(
+      (await person.client.from("path_events").select("id")).data,
+    ).toHaveLength(0);
+    expect(
+      (await person.client.from("path_event_members").select("user_id")).data,
+    ).toHaveLength(0);
+  });
+
+  it("encerrado, concluido e removido nao aparecem; o proximo aparece com os prazos", async () => {
+    const editor = await createUser("reviewer");
+    const pathA = await publishedPath(editor);
+    const pathB = await publishedPath(editor);
+    const pathC = await publishedPath(editor);
+    const person = await createUser("member");
+
+    const closed = await createEvent(editor, pathA.id, -5, 10, "Encerrada");
+    await designate(editor, closed.id, person.id);
+    await editor.client
+      .from("path_events")
+      .update({ closed_on: today() })
+      .eq("id", closed.id);
+
+    const ended = await createEvent(editor, pathB.id, -20, -1, "Concluida");
+    await designate(editor, ended.id, person.id);
+
+    const removed = await createEvent(editor, pathC.id, -5, 10, "Removida");
+    await designate(editor, removed.id, person.id);
+    await editor.client
+      .from("path_event_members")
+      .update({ removed_at: new Date().toISOString() })
+      .eq("event_id", removed.id)
+      .eq("user_id", person.id);
+
+    const upcoming = await createEvent(editor, pathA.id, 5, 30, "Proxima");
+    await designate(editor, upcoming.id, person.id);
+    const { data: block } = await editor.client
+      .from("blocks")
+      .insert({
+        learning_path_id: pathA.id,
+        title: "Bloco",
+        competency_title: "Competência",
+      })
+      .select()
+      .single();
+    await editor.client
+      .from("path_event_blocks")
+      .insert({ event_id: upcoming.id, block_id: block!.id, due_on: day(15) });
+
+    const { data } = await person.client.rpc("my_current_events");
+    const mine = (data ?? []).filter((e) =>
+      [pathA.id, pathB.id, pathC.id].includes(e.learning_path_id),
+    );
+    expect(mine).toHaveLength(1);
+    expect(mine[0]).toMatchObject({
+      event_id: upcoming.id,
+      starts_on: day(5),
+      ends_on: day(30),
+      block_dues: { [block!.id]: day(15) },
+    });
+  });
+
+  it("conta desativada nao ve eventos", async () => {
+    const editor = await createUser("reviewer");
+    const path = await publishedPath(editor);
+    const event = await createEvent(editor, path.id);
+    const person = await createUser("member");
+    await designate(editor, event.id, person.id);
+    await admin
+      .from("profiles")
+      .update({ disabled_at: new Date().toISOString() })
+      .eq("id", person.id);
+    const { data } = await person.client.rpc("my_current_events");
+    expect(data ?? []).toHaveLength(0);
   });
 });

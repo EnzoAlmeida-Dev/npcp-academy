@@ -14,7 +14,7 @@ Referências `Dnn` apontam para `DECISIONS.md`. A navegação apenas reflete as 
 | Boas-vindas (nome obrigatório) | `/welcome` | member ativo sem nome | Implementada |
 | Meu perfil | `/profile` | member | Implementada |
 | Dashboard | `/dashboard` | member | Implementada (primeiros passos; visão geral para a gerência) |
-| Trilhas → blocos → itens | `/paths` | member | Planejada (Fase 3) |
+| Trilhas → blocos → itens | `/paths` | member | Implementada (leitura; progresso na Fase 4, envio na Fase 5) |
 | Conteúdo (CRUD de trilhas, blocos, módulos e entregas) | `/content` | reviewer | Implementada (3c; eventos na 3d) |
 | Competências | `/competencies` | member | Planejada (Fase 6) |
 | Perfil, XP e ranking | a definir | member | Planejada (Fase 6) |
@@ -37,7 +37,7 @@ Casos de erro: token inválido, expirado, revogado ou usado; e-mail da conta dif
 
 ## Fluxo B: vídeo (autodeclarado)
 1. Membro abre uma trilha disponível e um bloco. Todos os blocos da trilha estão liberados (D33); itens ou blocos em atraso aparecem sinalizados (D31).
-2. Abre o vídeo (link externo, prioritariamente YouTube).
+2. Abre o vídeo: do YouTube, toca dentro da página; de outro site, abre em nova aba (D62).
 3. Marca o vídeo como concluído; se for o primeiro item do bloco, a competência do bloco fica "em desenvolvimento" (D53).
 4. O backend concede o XP de vídeo uma única vez (D41).
 
