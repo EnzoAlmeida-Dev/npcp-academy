@@ -3,7 +3,7 @@
 Documento vivo: atualizar ao concluir cada etapa. Serve para retomar o trabalho sem depender do histórico de conversa com o agente. Não contém segredos.
 
 - **Atualizado em:** 2026-11-29.
-- **Em andamento:** Fase 3 (conteúdo e trilhas). 3a (vínculo), 3b (esquema de conteúdo, migração `20261127120000_content` conferida na nuvem em 2026-11-29), 3c (CRUD em `/content`), D58 (só membro tem vínculo; demais papéis sempre efetivados) e a correção do esqueleto de carregamento enviadas à `main` em 2026-11-29. A aplicação da migração `20261129120000_membership_member_only` na nuvem **não foi conferida por consulta**; o responsável pelo produto autorizou o push. Próxima: 3d (eventos e prazos).
+- **Em andamento:** Fase 3 (conteúdo e trilhas). Em produção desde 2026-11-29 (`main` em `b12b57e`, CI verde): 3a (vínculo), 3b (esquema de conteúdo), 3c (CRUD em `/content`), D58 (só membro tem vínculo; responsável técnico e gerência sempre efetivados) e a correção do esqueleto de carregamento. Migrações `20261127120000_content` e `20261129120000_membership_member_only` aplicadas e conferidas por consulta na nuvem. Faltam 3d (eventos e prazos), 3e (catálogo e páginas do membro) e 3f (seed fictício local).
 - **Fases concluídas:** 1 (fundação), 2 (identidade e convites) e 2b (contas e qualidade, em produção). Ver `IMPLEMENTATION_PLAN.md`.
 
 ## Ambientes
@@ -13,7 +13,7 @@ Documento vivo: atualizar ao concluir cada etapa. Serve para retomar o trabalho 
 | Supabase | Projeto em nuvem `npcp-academy` (ref `vzkhvbygaodtrmhsputz`), região São Paulo |
 | E-mail de Auth | SMTP Resend configurado; confirmação de e-mail ativa; redirects na allowlist |
 | Primeiro gerente | Criado via `seed:manager` |
-| Migrações | 10 no repositório; 9 conferidas na nuvem e a `20261129120000` a conferir. As duas últimas aplicadas foram pelo SQL Editor e registrada em `schema_migrations`, porque a rede local bloqueia a porta do Postgres (`db push` trava) |
+| Migrações | 10 no repositório, todas aplicadas e conferidas na nuvem. As três últimas foram aplicadas pelo SQL Editor e registradas em `schema_migrations`, porque a rede local bloqueia a porta do Postgres (`db push` trava) |
 
 ## O que está implementado
 
@@ -72,7 +72,7 @@ Revisão de UI/UX em 2026-11-03: foco visível em superfícies escuras, bordas d
 | Manual — e-mail | 9 verificações do convite com Mailpit | `node --env-file-if-exists=.env.development.local scripts/e2e-invite-email.mjs` |
 | CI | Os dois primeiros, mais lint, typecheck e build, a cada push/PR | `.github/workflows/ci.yml` |
 
-Última execução (2026-11-29, local): lint OK; typecheck OK; `npm test` 108/108; `npm run test:integration` 67/67; `npm run build` OK. **Não executado:** conferência da área de conteúdo no navegador. O CI do GitHub passou no push da Fase 2b. Telas autenticadas conferidas em Chrome real contra o Supabase local no redesign (2026-11-05), em desktop e celular. **Não executado:** recuperação de senha com e-mail real em produção.
+Última execução (2026-11-29, local): lint OK; typecheck OK; `npm test` 108/108; `npm run test:integration` 67/67; `npm run build` OK. Conteúdo e vínculo conferidos no navegador pelo responsável do produto antes do push; esqueleto conferido em Chrome com build de produção local. CI do GitHub verde no push `b12b57e` (2026-11-29): lint, tipos, testes, build e integração. Telas autenticadas conferidas em Chrome real contra o Supabase local no redesign (2026-11-05), em desktop e celular. **Não executado:** recuperação de senha com e-mail real em produção.
 
 ### Cobertura de critérios de aceitação
 | AC | Estado |
@@ -101,9 +101,10 @@ Revisão de UI/UX em 2026-11-03: foco visível em superfícies escuras, bordas d
 3. Não há visualização do histórico `account_events` na interface (só no banco).
 4. `seed.sql` vazio; seed fictício da trilha piloto pendente (Fase 3).
 5. RLS de `profiles` só permite ler o próprio perfil (ou tudo, para gerência); fila e ranking exigirão leitura restrita de nomes (ver `DATA_MODEL.md`).
+6. Região das funções no Vercel não conferida (ver Riscos).
 
 ## Riscos
-- **Troca de página lenta no primeiro acesso (relato de 2 a 2,5 s):** em investigação. Cada navegação faz de 2 a 7 chamadas ao Supabase, com `auth.getUser` e `profiles` em sequência antes dos dados; falta conferir a região das funções no Vercel. Nenhuma otimização aplicada.
+- **Troca de página lenta no primeiro acesso (relato de 2 a 2,5 s):** em investigação, retomada adiada pelo responsável do produto. Cada navegação faz de 2 a 7 chamadas ao Supabase, com `auth.getUser` e `profiles` em sequência antes dos dados; falta conferir a região das funções no Vercel (cabeçalho `x-vercel-id` ou Settings → Functions). Opções levantadas: região `gru1`, `getClaims` no lugar de `getUser` (decisão de segurança), juntar consultas, `staleTimes` e indicador de navegação. Nenhuma otimização aplicada.
 - **Next.js:** atualizado de 16.4.1 para 16.4.6 (2026-11-27), que corrige os 7 avisos de segurança do `npm audit` (0 vulnerabilidades depois). O erro de build alternado (`SecurityFatalError`) não ocorreu em 4 execuções seguidas.
 - **Desenvolvimento contra produção:** sem Supabase local rodando, `npm run dev` usa `.env.local`, que aponta para o projeto em nuvem de produção. Testes manuais e scripts podem criar dados reais. Mitigação: usar o Supabase local para desenvolvimento ou criar um projeto separado de dev.
 - `SUPABASE_SERVICE_ROLE_KEY` não é usada pela aplicação em execução; se estiver configurada no Vercel, pode ser removida.
@@ -136,5 +137,5 @@ Revisão de UI/UX em 2026-11-03: foco visível em superfícies escuras, bordas d
 | 2026-11-18 | Especificação de trilhas, blocos, vínculo trainee/efetivado, XP e títulos (`LEARNING_PATHS.md`, D38–D45) |
 | 2026-11-19 | Decididos: blocos livres, prazos no CRUD, XP ×10, níveis por fórmula (limites pela metade, 125 × n × (n − 1)); termos e privacidade em fase de testes (`TERMS_AND_PRIVACY.md`); finalidade dos dados (D47) e métricas de acompanhamento dos membros (D48, RB-09); eventos de trilha (D49); prazos no evento (D50) |
 | 2026-11-27 | Fase 3b: esquema de conteúdo (trilhas, blocos com competência, módulos de vídeos, itens, pré-requisitos); D52–D55 |
-| 2026-11-29 | Fase 3c: CRUD de conteúdo em `/content` (local); D56, D57 |
-| 2026-11-29 | D58: só o papel membro tem vínculo a escolher; responsável técnico e gerência sempre efetivados (local) |
+| 2026-11-29 | Fase 3c: CRUD de conteúdo em `/content`; D56, D57; em produção |
+| 2026-11-29 | D58: só o papel membro tem vínculo a escolher; responsável técnico e gerência sempre efetivados; em produção, CI verde |
