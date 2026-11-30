@@ -3,7 +3,7 @@
 Documento vivo: atualizar ao concluir cada etapa. Serve para retomar o trabalho sem depender do histórico de conversa com o agente. Não contém segredos.
 
 - **Atualizado em:** 2026-11-29.
-- **Em andamento:** Fase 3 (conteúdo e trilhas). Em produção desde 2026-11-29 (`main` em `b12b57e`, CI verde): 3a, 3b, 3c, D58 e a correção do esqueleto. Concluídas **localmente**, em commits ainda não enviados: D61 (responsáveis técnicos na tela de Usuários), 3d (eventos de acompanhamento e prazos) **3e (área do membro em `/paths`)** e D63 (publicação em hierarquia). Migrações `20261129130000` e `20261129140000` aplicadas na nuvem pelo responsável do produto; antes do push, aplicar também `20261129150000_member_events` e `20261129160000_publish_content`. Falta 3f (seed fictício local).
+- **Em andamento:** Fase 3 (conteúdo e trilhas). Enviados à `main` em 2026-11-29: 3a, 3b, 3c, 3d (eventos de acompanhamento), 3e (área do membro em `/paths`), D58, D61, D63 (publicação em hierarquia) e a correção do esqueleto. O responsável do produto informou ter aplicado na nuvem as migrações até `20261129160000` (sem consulta de conferência para as quatro últimas). Falta 3f (seed fictício local).
 - **Fases concluídas:** 1 (fundação), 2 (identidade e convites) e 2b (contas e qualidade, em produção). Ver `IMPLEMENTATION_PLAN.md`.
 
 ## Ambientes
@@ -13,7 +13,7 @@ Documento vivo: atualizar ao concluir cada etapa. Serve para retomar o trabalho 
 | Supabase | Projeto em nuvem `npcp-academy` (ref `vzkhvbygaodtrmhsputz`), região São Paulo |
 | E-mail de Auth | SMTP Resend configurado; confirmação de e-mail ativa; redirects na allowlist |
 | Primeiro gerente | Criado via `seed:manager` |
-| Migrações | 14 no repositório; 12 aplicadas na nuvem (as duas últimas informadas pelo responsável do produto, sem consulta de conferência); `20261129150000` (3e) e `20261129160000` (D63) pendentes. As três últimas foram aplicadas pelo SQL Editor e registradas em `schema_migrations`, porque a rede local bloqueia a porta do Postgres (`db push` trava) |
+| Migrações | 14 no repositório, aplicadas na nuvem. As quatro últimas foram informadas pelo responsável do produto, sem consulta de conferência. São aplicadas pelo SQL Editor e registradas em `schema_migrations`, porque a rede local bloqueia a porta do Postgres (`db push` trava) |
 
 ## O que está implementado
 
@@ -150,7 +150,7 @@ Revisão de UI/UX em 2026-11-03: foco visível em superfícies escuras, bordas d
 | 2026-11-27 | Fase 3b: esquema de conteúdo (trilhas, blocos com competência, módulos de vídeos, itens, pré-requisitos); D52–D55 |
 | 2026-11-29 | Fase 3c: CRUD de conteúdo em `/content`; D56, D57; em produção |
 | 2026-11-29 | D58: só o papel membro tem vínculo a escolher; responsável técnico e gerência sempre efetivados; em produção, CI verde |
-| 2026-11-29 | D59, D60 (eventos de acompanhamento); D61: responsáveis técnicos na tela de Usuários (local) |
-| 2026-11-29 | Fase 3d: eventos de acompanhamento, designação e prazos por bloco (local) |
-| 2026-11-29 | Fase 3e: área do membro em `/paths`, com player do YouTube na página (D62, local) |
-| 2026-11-29 | D63: publicação em hierarquia, aviso de rascunhos e Publicar tudo (local) |
+| 2026-11-29 | D59, D60 (eventos de acompanhamento); D61: responsáveis técnicos na tela de Usuários |
+| 2026-11-29 | Fase 3d: eventos de acompanhamento, designação e prazos por bloco |
+| 2026-11-29 | Fase 3e: área do membro em `/paths`, com player do YouTube na página (D62) |
+| 2026-11-29 | D63: publicação em hierarquia, aviso de rascunhos e Publicar tudo |
