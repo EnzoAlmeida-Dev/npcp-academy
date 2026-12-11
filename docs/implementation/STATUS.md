@@ -3,8 +3,8 @@
 Documento vivo: atualizar ao concluir cada etapa. Serve para retomar o trabalho sem depender do histórico de conversa com o agente. Não contém segredos.
 
 - **Atualizado em:** 2026-12-10.
-- **Em andamento:** Fase 3 (conteúdo e trilhas). Em produção desde 2026-11-29 (`main` em `e6761e6`, CI verde): 3a (vínculo), 3b (esquema), 3c (CRUD em `/content`), 3d (eventos de acompanhamento), 3e (área do membro em `/paths`), D58, D61, D63 e a correção do esqueleto. Todas as 14 migrações estão aplicadas na nuvem e conferidas por consulta. Falta a 3f (dados fictícios no banco local). Próximos passos na seção de mesmo nome.
-- **Fases concluídas:** 1 (fundação), 2 (identidade e convites) e 2b (contas e qualidade, em produção). Ver `IMPLEMENTATION_PLAN.md`.
+- **Em andamento:** nada; a próxima é a Fase 4 (progresso e autodeclaração). A Fase 3 está concluída: 3a a 3e em produção (CI verde) e a 3f (cenário de demonstração local, `npm run seed:demo`) só no ambiente local, por definição. Todas as 14 migrações estão aplicadas na nuvem e conferidas por consulta.
+- **Fases concluídas:** 1 (fundação), 2 (identidade e convites), 2b (contas e qualidade) e 3 (conteúdo e trilhas), todas em produção. Ver `IMPLEMENTATION_PLAN.md`.
 
 ## Ambientes
 | Item | Estado |
@@ -13,6 +13,7 @@ Documento vivo: atualizar ao concluir cada etapa. Serve para retomar o trabalho 
 | Supabase | Projeto em nuvem `npcp-academy` (ref `vzkhvbygaodtrmhsputz`), região São Paulo |
 | E-mail de Auth | SMTP Resend configurado; confirmação de e-mail ativa; redirects na allowlist |
 | Primeiro gerente | Criado via `seed:manager` |
+| Local | Supabase em Docker; cenário de demonstração por `npm run seed:demo` (D65), com `manager@`, `revisor@`, `trainee@` e `membro@npcp.test` |
 | Migrações | 14 no repositório, todas aplicadas na nuvem e conferidas por consulta (2026-11-29). Aplicadas pelo SQL Editor e registradas em `schema_migrations`, porque a rede local bloqueia a porta do Postgres (`db push` trava). Procedimento no README |
 
 ## O que está implementado
@@ -81,7 +82,7 @@ Revisão de UI/UX em 2026-11-03: foco visível em superfícies escuras, bordas d
 | Manual — e-mail | 9 verificações do convite com Mailpit | `node --env-file-if-exists=.env.development.local scripts/e2e-invite-email.mjs` |
 | CI | Os dois primeiros, mais lint, typecheck e build, a cada push/PR | `.github/workflows/ci.yml` |
 
-Última execução (2026-11-29, local): lint OK; typecheck OK; `npm test` 133/133; `npm run test:integration` 104/104; `npm run build` OK. CI do GitHub verde no push `e6761e6`. Conferido em Chrome com build de produção contra o Supabase local, com dados fictícios temporários: esqueleto em 9 trocas de página; eventos (criar, designar, prazo recusado e aceito, apagar); área do membro (catálogo, bloqueio com motivo, rascunhos ocultos, 404 por endereço direto, celular); publicação em hierarquia. **Não executado:** vídeo tocando em navegador real (no Chrome automatizado o YouTube mostra "vídeo indisponível"); tela de Usuários vista por responsável técnico no navegador (não há conta local desse papel); recuperação de senha com e-mail real em produção.
+Última execução (2026-11-29, local): lint OK; typecheck OK; `npm test` 133/133; `npm run test:integration` 104/104; `npm run build` OK. CI do GitHub verde no push `e6761e6`. Conferido em Chrome com build de produção contra o Supabase local, com dados fictícios temporários: esqueleto em 9 trocas de página; eventos (criar, designar, prazo recusado e aceito, apagar); área do membro (catálogo, bloqueio com motivo, rascunhos ocultos, 404 por endereço direto, celular); publicação em hierarquia. Em 2026-12-10, com o cenário de demonstração: as quatro contas percorridas no Chrome (trainee bloqueado na Trilha Geral, rascunho e arquivado ocultos, prazo do bloco, responsável técnico em Usuários só com o seletor de vínculo e sem Convites, aviso de rascunhos), sem erros no console. **Não executado:** vídeo tocando em navegador real (no Chrome automatizado o YouTube mostra "vídeo indisponível"); recuperação de senha com e-mail real em produção.
 
 ### Cobertura de critérios de aceitação
 | AC | Estado |
@@ -110,16 +111,14 @@ Revisão de UI/UX em 2026-11-03: foco visível em superfícies escuras, bordas d
 1. Confirmar a senha mínima de 8 no painel do Supabase em nuvem.
 2. Recuperação de senha depende do link ser aberto no mesmo navegador (PKCE); confirmar com e-mail real em produção.
 3. Não há visualização do histórico `account_events` na interface (só no banco).
-4. `seed.sql` vazio: os dados fictícios da trilha piloto são a etapa 3f.
-5. RLS de `profiles` só permite ler o próprio perfil (ou tudo, para gerência); fila e ranking exigirão leitura restrita de nomes (ver `DATA_MODEL.md`).
-6. **Pré-requisitos bloqueiam sempre até a Fase 4:** `is_path_completed` retorna falso enquanto não houver progresso. Em produção, não cadastrar pré-requisitos para trainees antes da Fase 4 se eles precisarem acessar as trilhas dependentes.
-7. Selo "em atraso" (D31) ainda não existe: os prazos são gravados e exibidos, mas o atraso depende de progresso (Fase 4).
-8. Métricas de evento e de quem faz por conta própria (D59, AC-63, AC-68) ficam para o painel (Fase 7).
-9. Entregas mostram enunciado e critérios, mas o envio só existe na Fase 5; vídeos ainda não são marcados como concluídos (Fase 4).
-10. Vídeo tocando dentro da página não foi conferido em navegador real.
-11. Não há conta local de responsável técnico em `scripts/seed-local-test-accounts.mjs` (só gerência e membro), o que dificulta conferir as telas desse papel.
-12. Reordenar faz várias gravações sem transação, e duas pessoas editando o mesmo item ao mesmo tempo resultam em "última gravação vale" (D57).
-13. O membro vê o próprio evento só na trilha; não há página "meus eventos".
+4. RLS de `profiles` só permite ler o próprio perfil (ou tudo, para gerência); fila e ranking exigirão leitura restrita de nomes (ver `DATA_MODEL.md`).
+5. **Pré-requisitos bloqueiam sempre até a Fase 4:** `is_path_completed` retorna falso enquanto não houver progresso. Em produção, não cadastrar pré-requisitos para trainees antes da Fase 4 se eles precisarem acessar as trilhas dependentes.
+6. Selo "em atraso" (D31) ainda não existe: os prazos são gravados e exibidos, mas o atraso depende de progresso (Fase 4).
+7. Métricas de evento e de quem faz por conta própria (D59, AC-63, AC-68) ficam para o painel (Fase 7).
+8. Entregas mostram enunciado e critérios, mas o envio só existe na Fase 5; vídeos ainda não são marcados como concluídos (Fase 4).
+9. Vídeo tocando dentro da página não foi conferido em navegador real.
+10. Reordenar faz várias gravações sem transação, e duas pessoas editando o mesmo item ao mesmo tempo resultam em "última gravação vale" (D57).
+11. O membro vê o próprio evento só na trilha; não há página "meus eventos".
 
 ## Riscos
 - **Troca de página lenta (resolvido em 2026-12-10):** a demora vinha da região das funções no Vercel, longe do banco; mudada para São Paulo (D64), confirmado pelo responsável do produto. Cada navegação ainda faz de 2 a 7 chamadas ao Supabase; se voltar a incomodar, há opções não aplicadas: `getClaims` no lugar de `getUser` (troca de segurança, exige decisão), juntar consultas, `staleTimes` e indicador de navegação.
@@ -146,9 +145,8 @@ Revisão de UI/UX em 2026-11-03: foco visível em superfícies escuras, bordas d
 - `next dev` insere um bloco de instruções do Next.js no fim do `AGENTS.md`.
 
 ## Próximos passos
-1. **3f:** dados fictícios no banco local (`supabase/seed.sql`) com trilha, blocos, módulos, vídeos, entregas, evento e contas de cada papel, incluindo um responsável técnico; nunca em produção (D43).
-2. **Fase 4 (progresso):** ver a lista "Herdado da Fase 3" em `IMPLEMENTATION_PLAN.md`.
-3. **Conferências manuais pendentes:** vídeo tocando em navegador real; Usuários como responsável técnico; recuperação de senha com e-mail real; senha mínima 8 no painel do Supabase.
+1. **Fase 4 (progresso):** ver a lista "Herdado da Fase 3" em `IMPLEMENTATION_PLAN.md`. Usar `npm run seed:demo` para os cenários de teste.
+2. **Conferências manuais pendentes:** vídeo tocando em navegador real; recuperação de senha com e-mail real; senha mínima 8 no painel do Supabase.
 
 ## Histórico
 | Data | Marco |
@@ -172,3 +170,4 @@ Revisão de UI/UX em 2026-11-03: foco visível em superfícies escuras, bordas d
 | 2026-11-29 | D63: publicação em hierarquia, aviso de rascunhos e Publicar tudo |
 | 2026-11-29 | 3d, 3e, D61 e D63 em produção (`e6761e6`, CI verde; migrações conferidas); revisão geral da documentação e das pendências |
 | 2026-12-10 | Demora na troca de página resolvida com as funções em São Paulo (D64); suposições da Fase 3 confirmadas |
+| 2026-12-10 | Fase 3f: cenário de demonstração local (`npm run seed:demo`, D65); Fase 3 concluída |

@@ -8,7 +8,7 @@ Estado atual de cada fase em `STATUS.md`. Referências `Dnn` apontam para `docs/
 | 1 | Fundação | Concluída | — |
 | 2 | Identidade e convites | Concluída | — |
 | 2b | Contas e qualidade | Concluída | D28, D29, D36, D37 |
-| 3 | Conteúdo e trilhas (CRUD) | Em andamento (3a a 3e em produção; falta 3f) | D27, D31, D33, D38–D40, D43–D45, D49, D50, D52–D63 |
+| 3 | Conteúdo e trilhas (CRUD) | Concluída (3a a 3e em produção; 3f local) | D27, D31, D33, D38–D40, D43–D45, D49, D50, D52–D63 |
 | 4 | Progresso e autodeclaração | Planejada | D27, D31, D40, D41, D53, D56 |
 | 5 | Submissões e revisão | Planejada | D3, D4, D19, D25 |
 | 6 | Competências, XP, títulos e ranking | Planejada | D2, D12, D16, D20, D41, D42, D53, D54; D13 e D14 (decididas) |
@@ -35,7 +35,7 @@ Aceitação:
 - usuário não altera o próprio papel; último gerente protegido;
 - conta desativada perde acesso imediatamente.
 
-## Fase 3 — Conteúdo e trilhas (CRUD)
+## Fase 3 — Conteúdo e trilhas (CRUD) (concluída)
 Especificação: `docs/product/LEARNING_PATHS.md`.
 
 Implementar:
@@ -60,7 +60,7 @@ Etapas:
 | 3c | Área Conteúdo (`/content`): CRUD completo, ordem, status (D57) e publicação em hierarquia (D63) | Em produção |
 | 3d | Eventos de acompanhamento, designação e prazos por bloco (D49, D50, D59, D60) | Em produção |
 | 3e | Área do membro (`/paths`): catálogo, trilha, bloco e atividade, player do YouTube (D62) | Em produção |
-| 3f | Dados fictícios no banco local, com contas de cada papel | Pendente |
+| 3f | Cenário de demonstração local, `npm run seed:demo` (D65) | Concluída |
 
 Ficaram para outras fases, por dependerem de progresso, envio ou métricas: selo de atraso
 (Fase 4), envio de entregas (Fase 5), taxa de conclusão por evento e métricas de D59 (Fase 7).
