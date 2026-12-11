@@ -3,7 +3,7 @@
 Fonte única para decisões de produto, regras de negócio e política. Os demais
 documentos referenciam os IDs abaixo em vez de repetir ou reinterpretar a decisão.
 
-- **Atualizado em:** 2026-11-29.
+- **Atualizado em:** 2026-12-10.
 - IDs são estáveis: não renumerar. Nova decisão recebe o próximo ID livre.
 - Status: **Decidida** (validada pelo responsável do produto), **Suposição**
   (proposta de baixo impacto e reversível, adotada até confirmação),
@@ -104,6 +104,7 @@ documentos referenciam os IDs abaixo em vez de repetir ou reinterpretar a decis�
 | D18 | Dados de membros desligados são mantidos (conta desativada, D9). Exclusão a pedido do próprio usuário: ver D30. | Decidida (exclusão a pedido: ver D30) | Parcial (desativação implementada; exclusão na Fase 8) |
 | — | Convites expiram em 7 dias (`INVITE_TTL_DAYS`). | Decidida | Implementada |
 | D37 | Integração contínua no GitHub Actions: a cada push e PR, rodar lint, typecheck, testes unitários, build e testes de integração (RLS/RPC) contra um Supabase local criado no runner. Nunca acessa o projeto de produção. | Decidida | Implementada (`.github/workflows/ci.yml`) |
+| D64 | As funções da aplicação no Vercel rodam na região de São Paulo (`gru1`), junto do banco (D17). A demora na troca de página vinha da distância entre os dois. | Decidida (confirmado pelo responsável do produto em 2026-12-10) | Configurada no painel do Vercel |
 
 ## Pendências priorizadas
 
@@ -111,12 +112,7 @@ documentos referenciam os IDs abaixo em vez de repetir ou reinterpretar a decis�
 - Revisão jurídica do texto de D34 (`TERMS_AND_PRIVACY.md`, questões na parte C), inclusive
   o YouTube como prestador (D62).
 
-**Decisões em aberto (não implementar sem decisão)**
-- Desempenho da troca de página: região das funções no Vercel (`gru1`) e uso de `getClaims`
-  no lugar de `getUser` (troca de segurança: sessão encerrada em outro lugar valeria até o
-  token expirar). Ver Riscos em `STATUS.md`.
-
-**Suposições adotadas que aguardam confirmação do responsável do produto**
+**Suposições confirmadas pelo responsável do produto em 2026-12-10**
 - D31: prazo como data absoluta igual para todos; atraso só sinaliza; prazo do bloco dentro
   do evento.
 - D52: publicado não volta a rascunho (arquivado pode ser republicado) e o tipo do item fica
@@ -128,6 +124,10 @@ documentos referenciam os IDs abaixo em vez de repetir ou reinterpretar a decis�
 - D58: registro automático da efetivação na promoção; rebaixado a membro continua efetivado.
 - D63: arquivados não são republicados; publicar um nível não publica os de cima;
   republicar inclui os rascunhos de dentro.
+
+Nas linhas dessas decisões, as marcações "Suposição" ficam como registro de como surgiram.
+
+**Suposições ainda sem confirmação** (valem para fases futuras ou são de baixo impacto)
 - D12 e D16 (sem autocorreção), D14 (fórmula de níveis), D20 (empate), D23 (sem
   atribuição por trilha), D48 (detalhes de RB-09), D51 (convites pendentes).
 

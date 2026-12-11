@@ -91,7 +91,7 @@ Verificação manual do fluxo de convite com e-mail (Supabase local + Mailpit): 
 
 A aplicação está publicada no Vercel com domínio próprio. Para um novo ambiente:
 
-1. Importar o repositório no Vercel (framework Next.js).
+1. Importar o repositório no Vercel (framework Next.js). Em Settings → Functions → Function Region, escolher a mesma região do banco, São Paulo (`gru1`): a padrão (`iad1`) deixa cada consulta lenta (D64). A mudança vale a partir do próximo deploy.
 2. Environment Variables:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`

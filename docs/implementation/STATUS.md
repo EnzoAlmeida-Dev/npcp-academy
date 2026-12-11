@@ -2,14 +2,14 @@
 
 Documento vivo: atualizar ao concluir cada etapa. Serve para retomar o trabalho sem depender do histórico de conversa com o agente. Não contém segredos.
 
-- **Atualizado em:** 2026-11-29.
+- **Atualizado em:** 2026-12-10.
 - **Em andamento:** Fase 3 (conteúdo e trilhas). Em produção desde 2026-11-29 (`main` em `e6761e6`, CI verde): 3a (vínculo), 3b (esquema), 3c (CRUD em `/content`), 3d (eventos de acompanhamento), 3e (área do membro em `/paths`), D58, D61, D63 e a correção do esqueleto. Todas as 14 migrações estão aplicadas na nuvem e conferidas por consulta. Falta a 3f (dados fictícios no banco local). Próximos passos na seção de mesmo nome.
 - **Fases concluídas:** 1 (fundação), 2 (identidade e convites) e 2b (contas e qualidade, em produção). Ver `IMPLEMENTATION_PLAN.md`.
 
 ## Ambientes
 | Item | Estado |
 |---|---|
-| Produção | Vercel com domínio próprio (D17) |
+| Produção | Vercel com domínio próprio (D17), funções em São Paulo, `gru1` (D64) |
 | Supabase | Projeto em nuvem `npcp-academy` (ref `vzkhvbygaodtrmhsputz`), região São Paulo |
 | E-mail de Auth | SMTP Resend configurado; confirmação de e-mail ativa; redirects na allowlist |
 | Primeiro gerente | Criado via `seed:manager` |
@@ -112,18 +112,17 @@ Revisão de UI/UX em 2026-11-03: foco visível em superfícies escuras, bordas d
 3. Não há visualização do histórico `account_events` na interface (só no banco).
 4. `seed.sql` vazio: os dados fictícios da trilha piloto são a etapa 3f.
 5. RLS de `profiles` só permite ler o próprio perfil (ou tudo, para gerência); fila e ranking exigirão leitura restrita de nomes (ver `DATA_MODEL.md`).
-6. Região das funções no Vercel não conferida (ver Riscos).
-7. **Pré-requisitos bloqueiam sempre até a Fase 4:** `is_path_completed` retorna falso enquanto não houver progresso. Em produção, não cadastrar pré-requisitos para trainees antes da Fase 4 se eles precisarem acessar as trilhas dependentes.
-8. Selo "em atraso" (D31) ainda não existe: os prazos são gravados e exibidos, mas o atraso depende de progresso (Fase 4).
-9. Métricas de evento e de quem faz por conta própria (D59, AC-63, AC-68) ficam para o painel (Fase 7).
-10. Entregas mostram enunciado e critérios, mas o envio só existe na Fase 5; vídeos ainda não são marcados como concluídos (Fase 4).
-11. Vídeo tocando dentro da página não foi conferido em navegador real.
-12. Não há conta local de responsável técnico em `scripts/seed-local-test-accounts.mjs` (só gerência e membro), o que dificulta conferir as telas desse papel.
-13. Reordenar faz várias gravações sem transação, e duas pessoas editando o mesmo item ao mesmo tempo resultam em "última gravação vale" (D57).
-14. O membro vê o próprio evento só na trilha; não há página "meus eventos".
+6. **Pré-requisitos bloqueiam sempre até a Fase 4:** `is_path_completed` retorna falso enquanto não houver progresso. Em produção, não cadastrar pré-requisitos para trainees antes da Fase 4 se eles precisarem acessar as trilhas dependentes.
+7. Selo "em atraso" (D31) ainda não existe: os prazos são gravados e exibidos, mas o atraso depende de progresso (Fase 4).
+8. Métricas de evento e de quem faz por conta própria (D59, AC-63, AC-68) ficam para o painel (Fase 7).
+9. Entregas mostram enunciado e critérios, mas o envio só existe na Fase 5; vídeos ainda não são marcados como concluídos (Fase 4).
+10. Vídeo tocando dentro da página não foi conferido em navegador real.
+11. Não há conta local de responsável técnico em `scripts/seed-local-test-accounts.mjs` (só gerência e membro), o que dificulta conferir as telas desse papel.
+12. Reordenar faz várias gravações sem transação, e duas pessoas editando o mesmo item ao mesmo tempo resultam em "última gravação vale" (D57).
+13. O membro vê o próprio evento só na trilha; não há página "meus eventos".
 
 ## Riscos
-- **Troca de página lenta no primeiro acesso (relato de 2 a 2,5 s):** em investigação, retomada adiada pelo responsável do produto. Cada navegação faz de 2 a 7 chamadas ao Supabase, com `auth.getUser` e `profiles` em sequência antes dos dados; falta conferir a região das funções no Vercel (cabeçalho `x-vercel-id` ou Settings → Functions). Opções levantadas: região `gru1`, `getClaims` no lugar de `getUser` (decisão de segurança), juntar consultas, `staleTimes` e indicador de navegação. Nenhuma otimização aplicada.
+- **Troca de página lenta (resolvido em 2026-12-10):** a demora vinha da região das funções no Vercel, longe do banco; mudada para São Paulo (D64), confirmado pelo responsável do produto. Cada navegação ainda faz de 2 a 7 chamadas ao Supabase; se voltar a incomodar, há opções não aplicadas: `getClaims` no lugar de `getUser` (troca de segurança, exige decisão), juntar consultas, `staleTimes` e indicador de navegação.
 - **Next.js:** atualizado de 16.4.1 para 16.4.6 (2026-11-27), que corrige os 7 avisos de segurança do `npm audit` (0 vulnerabilidades depois). O erro de build alternado (`SecurityFatalError`) não ocorreu em 4 execuções seguidas.
 - **Desenvolvimento contra produção:** sem Supabase local rodando, `npm run dev` usa `.env.local`, que aponta para o projeto em nuvem de produção. Testes manuais e scripts podem criar dados reais. Mitigação: usar o Supabase local para desenvolvimento ou criar um projeto separado de dev.
 - `SUPABASE_SERVICE_ROLE_KEY` não é usada pela aplicação em execução; se estiver configurada no Vercel, pode ser removida.
@@ -149,9 +148,7 @@ Revisão de UI/UX em 2026-11-03: foco visível em superfícies escuras, bordas d
 ## Próximos passos
 1. **3f:** dados fictícios no banco local (`supabase/seed.sql`) com trilha, blocos, módulos, vídeos, entregas, evento e contas de cada papel, incluindo um responsável técnico; nunca em produção (D43).
 2. **Fase 4 (progresso):** ver a lista "Herdado da Fase 3" em `IMPLEMENTATION_PLAN.md`.
-3. **Desempenho:** conferir a região do Vercel e decidir entre as opções levantadas em Riscos.
-4. **Confirmar suposições** listadas em `DECISIONS.md`, seção "Pendências priorizadas".
-5. **Conferências manuais pendentes:** vídeo tocando em navegador real; Usuários como responsável técnico; recuperação de senha com e-mail real; senha mínima 8 no painel do Supabase.
+3. **Conferências manuais pendentes:** vídeo tocando em navegador real; Usuários como responsável técnico; recuperação de senha com e-mail real; senha mínima 8 no painel do Supabase.
 
 ## Histórico
 | Data | Marco |
@@ -174,3 +171,4 @@ Revisão de UI/UX em 2026-11-03: foco visível em superfícies escuras, bordas d
 | 2026-11-29 | Fase 3e: área do membro em `/paths`, com player do YouTube na página (D62) |
 | 2026-11-29 | D63: publicação em hierarquia, aviso de rascunhos e Publicar tudo |
 | 2026-11-29 | 3d, 3e, D61 e D63 em produção (`e6761e6`, CI verde; migrações conferidas); revisão geral da documentação e das pendências |
+| 2026-12-10 | Demora na troca de página resolvida com as funções em São Paulo (D64); suposições da Fase 3 confirmadas |
