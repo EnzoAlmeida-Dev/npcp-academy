@@ -22,6 +22,7 @@ Stack: Next.js + TypeScript + Supabase (Auth/Postgres/RLS) + Tailwind, hospedado
 | [`docs/design/DESIGN_SYSTEM.md`](docs/design/DESIGN_SYSTEM.md) | Tokens, componentes, estados de tela e acessibilidade |
 | [`docs/implementation/IMPLEMENTATION_PLAN.md`](docs/implementation/IMPLEMENTATION_PLAN.md) | Fases, aceitação e Definition of Done |
 | [`docs/implementation/STATUS.md`](docs/implementation/STATUS.md) | O que está implementado, testes, lacunas, riscos e armadilhas |
+| [`docs/implementation/LOCAL_DEMO.md`](docs/implementation/LOCAL_DEMO.md) | Banco local de demonstração: como subir, contas, o que o cenário cria e como restaurar |
 
 ## Desenvolvimento
 
@@ -55,7 +56,7 @@ npm run dev        # http://127.0.0.1:3000 (use 127.0.0.1, não localhost)
 ```
 
 - Studio: `http://127.0.0.1:55424` · Mailpit (e-mails locais): `http://127.0.0.1:55425`.
-- Cenário de demonstração local: `npm run seed:demo` (D65). Cria as contas `manager@`, `revisor@`, `trainee@` e `membro@npcp.test` (senha impressa pelo script) e as trilhas de exemplo. Rodar de novo devolve o exemplo ao estado original sem tocar no que você criou. Só funciona contra o Supabase local.
+- Cenário de demonstração local: `npm run seed:demo` (D65). Cria as contas `manager@`, `revisor@`, `trainee@` e `membro@npcp.test` (senha impressa pelo script) e as trilhas de exemplo. Rodar de novo devolve o exemplo ao estado original, apagando o que estiver dentro das trilhas de exemplo; as suas próprias trilhas são preservadas. Só funciona contra o Supabase local. Guia completo: [`docs/implementation/LOCAL_DEMO.md`](docs/implementation/LOCAL_DEMO.md).
 
 ### Bootstrap do primeiro gerente
 - Nuvem: `npm run seed:manager -- --email=gerente@exemplo.com --confirm`

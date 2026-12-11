@@ -13,7 +13,7 @@ Documento vivo: atualizar ao concluir cada etapa. Serve para retomar o trabalho 
 | Supabase | Projeto em nuvem `npcp-academy` (ref `vzkhvbygaodtrmhsputz`), região São Paulo |
 | E-mail de Auth | SMTP Resend configurado; confirmação de e-mail ativa; redirects na allowlist |
 | Primeiro gerente | Criado via `seed:manager` |
-| Local | Supabase em Docker; cenário de demonstração por `npm run seed:demo` (D65), com `manager@`, `revisor@`, `trainee@` e `membro@npcp.test` |
+| Local | Supabase em Docker; cenário de demonstração por `npm run seed:demo` (D65), com `manager@`, `revisor@`, `trainee@` e `membro@npcp.test` (guia em [`LOCAL_DEMO.md`](LOCAL_DEMO.md)) |
 | Migrações | 14 no repositório, todas aplicadas na nuvem e conferidas por consulta (2026-11-29). Aplicadas pelo SQL Editor e registradas em `schema_migrations`, porque a rede local bloqueia a porta do Postgres (`db push` trava). Procedimento no README |
 
 ## O que está implementado
