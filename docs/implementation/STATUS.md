@@ -116,9 +116,8 @@ Revisão de UI/UX em 2026-11-03: foco visível em superfícies escuras, bordas d
 6. Selo "em atraso" (D31) ainda não existe: os prazos são gravados e exibidos, mas o atraso depende de progresso (Fase 4).
 7. Métricas de evento e de quem faz por conta própria (D59, AC-63, AC-68) ficam para o painel (Fase 7).
 8. Entregas mostram enunciado e critérios, mas o envio só existe na Fase 5; vídeos ainda não são marcados como concluídos (Fase 4).
-9. Vídeo tocando dentro da página não foi conferido em navegador real.
-10. Reordenar faz várias gravações sem transação, e duas pessoas editando o mesmo item ao mesmo tempo resultam em "última gravação vale" (D57).
-11. O membro vê o próprio evento só na trilha; não há página "meus eventos".
+9. Reordenar faz várias gravações sem transação, e duas pessoas editando o mesmo item ao mesmo tempo resultam em "última gravação vale" (D57).
+10. O membro vê o próprio evento só na trilha; não há página "meus eventos".
 
 ## Riscos
 - **Troca de página lenta (resolvido em 2026-12-10):** a demora vinha da região das funções no Vercel, longe do banco; mudada para São Paulo (D64), confirmado pelo responsável do produto. Cada navegação ainda faz de 2 a 7 chamadas ao Supabase; se voltar a incomodar, há opções não aplicadas: `getClaims` no lugar de `getUser` (troca de segurança, exige decisão), juntar consultas, `staleTimes` e indicador de navegação.
@@ -146,7 +145,7 @@ Revisão de UI/UX em 2026-11-03: foco visível em superfícies escuras, bordas d
 
 ## Próximos passos
 1. **Fase 4 (progresso):** ver a lista "Herdado da Fase 3" em `IMPLEMENTATION_PLAN.md`. Usar `npm run seed:demo` para os cenários de teste.
-2. **Conferências manuais pendentes:** vídeo tocando em navegador real; recuperação de senha com e-mail real; senha mínima 8 no painel do Supabase.
+2. **Conferências manuais pendentes:** recuperação de senha com e-mail real; senha mínima 8 no painel do Supabase. O vídeo dentro da página foi conferido em 2026-12-10 no Chrome, contra o banco local; em produção ainda não há conteúdo cadastrado.
 
 ## Histórico
 | Data | Marco |
